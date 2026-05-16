@@ -7,10 +7,10 @@ import "github.com/samber/lo/internal/xrand"
 // number kept. Use FilterI if you need the element's index.
 //
 // The caller's original slice variable still has its original length: only the returned
-// slice has the new shorter length. Anything past that point in the original array is
-// leftover from before the call (often duplicates of the last kept element). Either
+// slice has the new shorter length. The slots past that point in the original array are
+// set to the zero value of T, so they don't keep dropped elements reachable. Either
 // assign the result back, or re-slice with the returned length, if you want to discard
-// the leftover.
+// them.
 // Play: https://go.dev/play/p/0jY3Z0B7O_5
 func Filter[T any, Slice ~[]T](collection Slice, predicate func(item T) bool) Slice {
 	j := 0
@@ -20,12 +20,16 @@ func Filter[T any, Slice ~[]T](collection Slice, predicate func(item T) bool) Sl
 			j++
 		}
 	}
+	var zero T
+	for k := j; k < len(collection); k++ {
+		collection[k] = zero
+	}
 	return collection[:j]
 }
 
 // FilterI is like Filter but passes the element's index to predicate as well.
 // See Filter for the in-place semantics (the caller's original slice keeps its length;
-// only the returned slice has the new shorter length).
+// only the returned slice has the new shorter length, and the slots past it are zeroed).
 func FilterI[T any, Slice ~[]T](collection Slice, predicate func(item T, index int) bool) Slice {
 	j := 0
 	for i := range collection {
@@ -33,6 +37,10 @@ func FilterI[T any, Slice ~[]T](collection Slice, predicate func(item T, index i
 			collection[j] = collection[i]
 			j++
 		}
+	}
+	var zero T
+	for k := j; k < len(collection); k++ {
+		collection[k] = zero
 	}
 	return collection[:j]
 }
