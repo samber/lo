@@ -740,9 +740,31 @@ func TakeWhile[T any, I ~func(func(T) bool)](collection I, predicate func(item T
 }
 
 // DropByIndex drops elements from a sequence by the index.
+// A negative index drops elements from the end of the sequence.
 // Will allocate a map large enough to hold all distinct indexes.
 // Play: https://go.dev/play/p/vPbrZYgiU4q
 func DropByIndex[T any, I ~func(func(T) bool)](collection I, indexes ...int) I {
+	hasNegative := false
+	for _, index := range indexes {
+		if index < 0 {
+			hasNegative = true
+			break
+		}
+	}
+
+	// A negative index counts from the end, so the sequence length must be
+	// known before the index can be resolved. Only then is buffering required.
+	if hasNegative {
+		return func(yield func(T) bool) {
+			items := slices.Collect(iter.Seq[T](collection))
+			for _, item := range lo.DropByIndex(items, indexes...) {
+				if !yield(item) {
+					return
+				}
+			}
+		}
+	}
+
 	set := lo.Keyify(indexes)
 	return RejectI(collection, func(_ T, index int) bool { return lo.HasKey(set, index) })
 }
