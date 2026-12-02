@@ -606,6 +606,36 @@ func TestDebounceBy(t *testing.T) { //nolint:paralleltest
 	})
 }
 
+func TestDebounceBy_ReleasesCompletedKeys(t *testing.T) {
+	t.Parallel()
+
+	is := assert.New(t)
+	completed := make(chan int, 1)
+	callback := func(_, count int) {
+		completed <- count
+	}
+	debouncer := &debounceBy[int]{
+		mu:        new(sync.Mutex),
+		items:     make(map[int]*debounceByItem),
+		callbacks: []func(int, int){callback},
+	}
+
+	for _, key := range []int{1, 2, 1} {
+		debouncer.reset(key)
+		select {
+		case count := <-completed:
+			is.Equal(1, count)
+		case <-time.After(time.Second):
+			t.Fatalf("callback for key %d did not run", key)
+		}
+
+		debouncer.mu.Lock()
+		_, retained := debouncer.items[key]
+		debouncer.mu.Unlock()
+		is.False(retained, "completed key %d remains in the map", key)
+	}
+}
+
 func TestTransaction(t *testing.T) {
 	t.Parallel()
 

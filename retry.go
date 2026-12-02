@@ -68,7 +68,6 @@ func NewDebounce(duration time.Duration, f ...func()) (func(), func()) {
 }
 
 type debounceByItem struct {
-	mu    *sync.Mutex
 	timer *time.Timer
 	count int
 }
@@ -82,38 +81,35 @@ type debounceBy[T comparable] struct {
 
 func (d *debounceBy[T]) reset(key T) {
 	d.mu.Lock()
-	if _, ok := d.items[key]; !ok {
-		d.items[key] = &debounceByItem{
-			mu:    new(sync.Mutex),
-			timer: nil,
-		}
-	}
+	defer d.mu.Unlock()
 
 	item := d.items[key]
-
-	d.mu.Unlock()
-
-	item.mu.Lock()
-	defer item.mu.Unlock()
-
-	item.count++
-
-	if item.timer != nil {
+	if item == nil {
+		item = &debounceByItem{}
+		d.items[key] = item
+	} else {
 		item.timer.Stop()
 	}
 
-	item.timer = time.AfterFunc(d.after, func() {
-		// We need to lock the mutex here to avoid race conditions with 2 concurrent calls to reset()
-		item.mu.Lock()
+	item.count++
+	var timer *time.Timer
+	timer = time.AfterFunc(d.after, func() {
+		d.mu.Lock()
+		// Stop may return after the old timer's callback has started waiting for this lock.
+		if d.items[key] != item || item.timer != timer {
+			d.mu.Unlock()
+			return
+		}
+		delete(d.items, key)
 		count := item.count
-		item.count = 0
 		callbacks := append([]func(key T, count int){}, d.callbacks...)
-		item.mu.Unlock()
+		d.mu.Unlock()
 
 		for i := range callbacks {
 			callbacks[i](key, count)
 		}
 	})
+	item.timer = timer
 }
 
 func (d *debounceBy[T]) cancel(key T) {
@@ -121,15 +117,7 @@ func (d *debounceBy[T]) cancel(key T) {
 	defer d.mu.Unlock()
 
 	if item, ok := d.items[key]; ok {
-		item.mu.Lock()
-
-		if item.timer != nil {
-			item.timer.Stop()
-			item.timer = nil
-		}
-
-		item.mu.Unlock()
-
+		item.timer.Stop()
 		delete(d.items, key)
 	}
 }
