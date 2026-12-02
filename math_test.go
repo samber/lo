@@ -1,6 +1,8 @@
 package lo
 
 import (
+	"errors"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -835,4 +837,51 @@ func TestMode_capacityConsistency(t *testing.T) {
 
 	is.Equal([]int{3}, result, "Mode should return correct mode value")
 	is.Equal(len(result), cap(result), "Mode slice capacity should match its length")
+}
+
+func TestMeanNarrowIntegerCount(t *testing.T) {
+	t.Parallel()
+	for _, length := range []int{128, 256, 257} {
+		length := length
+		t.Run(strconv.Itoa(length), func(t *testing.T) {
+			t.Parallel()
+			values := make([]int8, length)
+			for i := range values {
+				if i < 128 {
+					values[i] = -1
+				}
+			}
+			want := int8(-128 / length)
+			assert.Equal(t, want, Mean(values))
+			calls := 0
+			assert.Equal(t, want, MeanBy(values, func(v int8) int8 { calls++; return v }))
+			assert.Equal(t, length, calls)
+			calls = 0
+			got, err := MeanByErr(values, func(v int8) (int8, error) { calls++; return v, nil })
+			assert.NoError(t, err)
+			assert.Equal(t, want, got)
+			assert.Equal(t, length, calls)
+		})
+	}
+	values := make([]uint8, 257)
+	values[0] = 128
+	assert.Equal(t, uint8(0), Mean(values))
+	sentinel := errors.New("mapper failure")
+	_, err := MeanByErr(make([]uint8, 256), func(uint8) (uint8, error) { return 0, sentinel })
+	assert.ErrorIs(t, err, sentinel)
+}
+
+func TestMeanIntegerPrecisionAndNamedTypes(t *testing.T) {
+	t.Parallel()
+	type small int8
+	type unsigned uint64
+	type fractional float32
+	values := make([]small, 128)
+	for i := range values {
+		values[i] = -1
+	}
+	assert.Equal(t, small(-1), Mean(values))
+	assert.Equal(t, int64(9007199254740993), Mean([]int64{9007199254740993, 9007199254740993}))
+	assert.Equal(t, unsigned(18446744073709551615), Mean([]unsigned{18446744073709551615}))
+	assert.Equal(t, fractional(1.5), Mean([]fractional{1, 2}))
 }
