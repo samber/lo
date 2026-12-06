@@ -117,6 +117,7 @@ func WaitFor(condition func(i int) bool, timeout, heartbeatDelay time.Duration) 
 }
 
 // WaitForWithContext runs periodically until a condition is validated or context is canceled.
+// A condition that returns true after the context is done is not accepted.
 // Play: https://go.dev/play/p/t_wTDmubbK3
 func WaitForWithContext(ctx context.Context, condition func(ctx context.Context, currentIteration int) bool, timeout, heartbeatDelay time.Duration) (totalIterations int, elapsed time.Duration, conditionFound bool) {
 	start := time.Now()
@@ -140,7 +141,7 @@ func WaitForWithContext(ctx context.Context, condition func(ctx context.Context,
 		case <-ticker.C:
 			totalIterations++
 			if condition(ctx, totalIterations-1) {
-				return totalIterations, time.Since(start), true
+				return totalIterations, time.Since(start), ctx.Err() == nil
 			}
 		}
 	}

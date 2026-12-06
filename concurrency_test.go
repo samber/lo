@@ -388,6 +388,21 @@ func TestWaitForWithContext(t *testing.T) { //nolint:paralleltest
 		is.False(ok)
 	})
 
+	t.Run("cancellation inside the condition takes precedence", func(t *testing.T) { //nolint:paralleltest
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+
+		iter, _, ok := WaitForWithContext(ctx, func(ctx context.Context, i int) bool {
+			assert.Zero(t, i)
+			cancel()
+			assert.ErrorIs(t, ctx.Err(), context.Canceled)
+			return true
+		}, time.Second, time.Millisecond)
+
+		assert.Equal(t, 1, iter)
+		assert.False(t, ok)
+	})
+
 	t.Run("canceled context stops everything", func(t *testing.T) { //nolint:paralleltest
 		// t.Parallel()
 
