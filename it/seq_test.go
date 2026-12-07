@@ -604,6 +604,8 @@ func TestWindow(t *testing.T) {
 		{name: "shorter than size", input: []int{1, 2}, size: 3, expected: nil},
 		{name: "exactly size", input: []int{1, 2, 3}, size: 3, expected: [][]int{{1, 2, 3}}},
 		{name: "size one", input: []int{1, 2, 3, 4}, size: 1, expected: [][]int{{1}, {2}, {3}, {4}}},
+		{name: "empty collection with oversized window", input: []int{}, size: math.MaxInt, expected: nil},
+		{name: "short collection with oversized window", input: []int{1, 2, 3}, size: math.MaxInt, expected: nil},
 	}
 
 	for _, tt := range tests {
@@ -611,7 +613,9 @@ func TestWindow(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			is := assert.New(t)
-			is.Equal(tt.expected, slices.Collect(Window(values(tt.input...), tt.size)))
+			seq := Window(values(tt.input...), tt.size)
+			assertSeqSupportBreak(t, seq)
+			is.Equal(tt.expected, slices.Collect(seq))
 		})
 	}
 
@@ -667,6 +671,13 @@ func TestSliding(t *testing.T) {
 		{name: "size equals step equals one", input: []int{1, 2, 3, 4, 5}, size: 1, step: 1, expected: [][]int{{1}, {2}, {3}, {4}, {5}}},
 		{name: "zero elements in collection", input: []int{}, size: 1, step: 1, expected: nil},
 		{name: "last window exactly size elements", input: []int{1, 2, 3, 4, 5, 6}, size: 3, step: 3, expected: [][]int{{1, 2, 3}, {4, 5, 6}}},
+		{name: "oversized adjacent window on empty input", input: []int{}, size: math.MaxInt, step: math.MaxInt, expected: nil},
+		{name: "oversized overlapping window on empty input", input: []int{}, size: math.MaxInt, step: 1, expected: nil},
+		{name: "oversized gapped window on empty input", input: []int{}, size: math.MaxInt - 1, step: math.MaxInt, expected: nil},
+		{name: "oversized adjacent window on short input", input: []int{1, 2, 3}, size: math.MaxInt, step: math.MaxInt, expected: nil},
+		{name: "oversized overlapping window on short input", input: []int{1, 2, 3}, size: math.MaxInt, step: 1, expected: nil},
+		{name: "oversized gapped window on short input", input: []int{1, 2, 3}, size: math.MaxInt - 1, step: math.MaxInt, expected: nil},
+		{name: "oversized step with small window", input: []int{1, 2, 3, 4, 5}, size: 2, step: math.MaxInt, expected: [][]int{{1, 2}}},
 	}
 
 	for _, tt := range tests {
@@ -781,6 +792,75 @@ func TestSliding(t *testing.T) {
 		is.Equal(&y, collected32[0][1])
 		is.Equal(&y, collected32[1][0])
 		is.Equal(&z, collected32[1][1])
+	})
+
+	t.Run("mutating yielded windows does not affect subsequent windows", func(t *testing.T) {
+		t.Parallel()
+		cases := []struct {
+			name     string
+			input    []int
+			size     int
+			step     int
+			expected [][]int
+		}{
+			{name: "adjacent", input: []int{1, 2, 3, 4, 5, 6}, size: 3, step: 3, expected: [][]int{{1, 2, 3}, {4, 5, 6}}},
+			{name: "overlap", input: []int{1, 2, 3, 4, 5}, size: 3, step: 1, expected: [][]int{{1, 2, 3}, {2, 3, 4}, {3, 4, 5}}},
+			{name: "gap", input: []int{1, 2, 3, 4, 5, 6, 7}, size: 2, step: 3, expected: [][]int{{1, 2}, {4, 5}}},
+		}
+
+		for _, tc := range cases {
+			tc := tc //nolint:modernize
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+				is := assert.New(t)
+				var got [][]int
+				for window := range Sliding(values(tc.input...), tc.size, tc.step) {
+					got = append(got, slices.Clone(window))
+					for i := range window {
+						window[i] = -1
+					}
+					_ = append(window, 999)
+				}
+				is.Equal(tc.expected, got)
+			})
+		}
+	})
+
+	t.Run("early break stops consuming input", func(t *testing.T) {
+		t.Parallel()
+		cases := []struct {
+			name string
+			size int
+			step int
+		}{
+			{name: "adjacent", size: 3, step: 3},
+			{name: "overlap", size: 3, step: 1},
+			{name: "gap", size: 3, step: 5},
+		}
+
+		for _, tc := range cases {
+			tc := tc //nolint:modernize
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+				is := assert.New(t)
+				consumed := 0
+				source := func(yield func(int) bool) {
+					for i := 1; i <= 10; i++ {
+						consumed++
+						if !yield(i) {
+							return
+						}
+					}
+				}
+				var first []int
+				for window := range Sliding(source, tc.size, tc.step) {
+					first = window
+					break
+				}
+				is.Equal([]int{1, 2, 3}, first)
+				is.Equal(tc.size, consumed)
+			})
+		}
 	})
 }
 
