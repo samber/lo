@@ -334,6 +334,51 @@ func TestIntersectBy(t *testing.T) {
 	})
 }
 
+func TestIntersect_stopsReadingFirstSequence(t *testing.T) {
+	t.Parallel()
+
+	variants := []struct {
+		name      string
+		intersect func(...iter.Seq[int]) iter.Seq[int]
+	}{
+		{name: "Intersect", intersect: Intersect[int, iter.Seq[int]]},
+		{name: "IntersectBy", intersect: func(lists ...iter.Seq[int]) iter.Seq[int] {
+			return IntersectBy(strconv.Itoa, lists...)
+		}},
+	}
+	tests := []struct {
+		name      string
+		other     []iter.Seq[int]
+		want      []int
+		remaining []int
+	}{
+		{name: "empty other sequence", other: []iter.Seq[int]{Empty[int]()}, remaining: []int{4, 1, 2, 9}},
+		{name: "disjoint other sequences", other: []iter.Seq[int]{values(1, 2), values(3)}, remaining: []int{4, 1, 2, 9}},
+		{name: "all matching values yielded", other: []iter.Seq[int]{values(2, 1, 2)}, want: []int{1, 2}, remaining: []int{9}},
+	}
+
+	for _, variant := range variants {
+		variant := variant //nolint:modernize
+		for _, tt := range tests {
+			tt := tt //nolint:modernize
+			t.Run(variant.name+"/"+tt.name, func(t *testing.T) {
+				t.Parallel()
+
+				stream := make(chan int, 4)
+				for _, v := range []int{4, 1, 2, 9} {
+					stream <- v
+				}
+				close(stream)
+				first := ChannelToSeq(stream)
+				lists := append([]iter.Seq[int]{first}, tt.other...)
+
+				assert.Equal(t, tt.want, slices.Collect(variant.intersect(lists...)))
+				assert.Equal(t, tt.remaining, slices.Collect(first))
+			})
+		}
+	}
+}
+
 func TestUnion(t *testing.T) {
 	t.Parallel()
 
