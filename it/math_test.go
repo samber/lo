@@ -180,6 +180,40 @@ func TestRangeWithSteps(t *testing.T) {
 	})
 }
 
+func TestRangeWithStepsStopsWhenStepCannotAdvance(t *testing.T) {
+	t.Parallel()
+
+	t.Run("unsigned overflow", func(t *testing.T) {
+		t.Parallel()
+		seq := RangeWithSteps[uint8](250, 255, 4)
+		assert.Equal(t, []uint8{250, 254}, slices.Collect(Take(seq, 3)))
+	})
+
+	t.Run("positive signed overflow", func(t *testing.T) {
+		t.Parallel()
+		seq := RangeWithSteps[int8](123, 127, 3)
+		assert.Equal(t, []int8{123, 126}, slices.Collect(Take(seq, 3)))
+	})
+
+	t.Run("negative signed overflow", func(t *testing.T) {
+		t.Parallel()
+		seq := RangeWithSteps[int8](-124, -128, -3)
+		assert.Equal(t, []int8{-124, -127}, slices.Collect(Take(seq, 3)))
+	})
+
+	t.Run("positive step below float precision", func(t *testing.T) {
+		t.Parallel()
+		seq := RangeWithSteps[float32](1<<24, 1<<24+2, 0.5)
+		assert.Equal(t, []float32{1 << 24}, slices.Collect(Take(seq, 2)))
+	})
+
+	t.Run("negative step below float precision", func(t *testing.T) {
+		t.Parallel()
+		seq := RangeWithSteps[float64](1<<53, 1<<53-2, -0.25)
+		assert.Equal(t, []float64{1 << 53}, slices.Collect(Take(seq, 2)))
+	})
+}
+
 func TestSum(t *testing.T) {
 	t.Parallel()
 
