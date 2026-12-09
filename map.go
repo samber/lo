@@ -301,12 +301,16 @@ func ChunkEntries[K comparable, V any](m map[K]V, size int) []map[K]V {
 		panic("lo.ChunkEntries: size must be greater than 0")
 	}
 
-	count := len(m)
-	if count == 0 {
+	if len(m) == 0 {
 		return []map[K]V{}
 	}
 
-	result := make([]map[K]V, 0, ((count-1)/size)+1)
+	// Never reserve room for more entries than the map holds.
+	if size > len(m) {
+		size = len(m)
+	}
+
+	result := make([]map[K]V, 0, ((len(m)-1)/size)+1)
 
 	for k, v := range m {
 		if len(result) == 0 || len(result[len(result)-1]) == size {

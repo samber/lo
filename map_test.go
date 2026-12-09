@@ -3,6 +3,7 @@ package lo
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"strconv"
 	"testing"
 
@@ -740,6 +741,22 @@ func TestChunkEntries(t *testing.T) {
 		}
 		is.Equal(map[string]int{"a": 1, "b": 2, "c": 3, "d": 4, "e": 5}, originalMap)
 	})
+}
+
+//nolint:paralleltest // ReadMemStats reads process-wide counters; parallel siblings would pollute them.
+func TestChunkEntries_largeSize(t *testing.T) {
+	is := assert.New(t)
+
+	input := map[string]int{"a": 1, "b": 2, "c": 3}
+
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	result := ChunkEntries(input, 1<<20)
+	runtime.ReadMemStats(&after)
+
+	is.Equal([]map[string]int{input}, result)
+	// A 3-entry chunk must not reserve room for 1<<20 entries.
+	is.Less(after.TotalAlloc-before.TotalAlloc, uint64(1<<20))
 }
 
 func TestMapKeys(t *testing.T) {
