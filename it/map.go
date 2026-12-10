@@ -163,7 +163,8 @@ func ChunkEntries[K comparable, V any](m map[K]V, size int) iter.Seq[map[K]V] {
 		var result map[K]V
 		for k, v := range m {
 			if result == nil {
-				result = make(map[K]V, size)
+				// Never reserve room for more entries than the map holds.
+				result = make(map[K]V, min(size, len(m)))
 			}
 			result[k] = v
 			if len(result) == size {
