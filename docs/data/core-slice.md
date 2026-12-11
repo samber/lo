@@ -18,7 +18,7 @@ signatures:
   - "func Slice[T any, Slice ~[]T](collection Slice, start int, end int) Slice"
 ---
 
-Returns a copy of a slice from `start` up to, but not including, `end`. Like `slice[start:end]`, but does not panic on overflow.
+Returns a slice from `start` up to, but not including, `end`. Like `slice[start:end]`, but does not panic on overflow.
 
 ```go
 in := []int{0, 1, 2, 3, 4}
