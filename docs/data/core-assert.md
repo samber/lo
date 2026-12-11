@@ -27,17 +27,17 @@ Does nothing when condition is true; otherwise panics.
 // Base variant with optional message
 age := 12
 lo.Assert(age >= 15, "user age must be >= 15")
-// panics: "user age must be >= 15"
+// panics: "assertion failed: user age must be >= 15"
 
 // Without message - panics with default message
 x := -1
 lo.Assert(x > 0)
-// panics: "assertion failed: condition is not true"
+// panics: "assertion failed"
 
 // Formatted variant with custom message
 age = 12
 lo.Assertf(age >= 15, "user age must be >= 15, got %d", age)
-// panics: "user age must be >= 15, got 12"
+// panics: "assertion failed: user age must be >= 15, got 12"
 
 // When condition is true - no panic
 age = 20
