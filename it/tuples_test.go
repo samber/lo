@@ -3,6 +3,7 @@
 package it
 
 import (
+	"iter"
 	"slices"
 	"testing"
 
@@ -624,4 +625,45 @@ func TestCrossJoinBy(t *testing.T) {
 			lo.T9[string, int, bool, float32, float64, int8, int16, int32, int]("a", 1, true, 0.5, 0.05, 7, 8, 9, 20),
 		}, slices.Collect(r))
 	})
+}
+
+func TestCrossJoinBy_singleUseSequences(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+
+	// once returns a sequence that can be read a single time, like a channel or a reader.
+	once := func(v ...int) iter.Seq[int] {
+		return func(yield func(int) bool) {
+			for len(v) > 0 {
+				item := v[0]
+				v = v[1:]
+				if !yield(item) {
+					return
+				}
+			}
+		}
+	}
+
+	is.Equal([]lo.Tuple2[string, int]{lo.T2("a", 1), lo.T2("a", 2), lo.T2("b", 1), lo.T2("b", 2), lo.T2("c", 1), lo.T2("c", 2)}, slices.Collect(CrossJoin2(values("a", "b", "c"), once(1, 2))))
+	is.Equal([]lo.Tuple3[string, int, int]{
+		lo.T3("a", 1, 10), lo.T3("a", 1, 20), lo.T3("a", 2, 10), lo.T3("a", 2, 20),
+		lo.T3("b", 1, 10), lo.T3("b", 1, 20), lo.T3("b", 2, 10), lo.T3("b", 2, 20),
+	}, slices.Collect(CrossJoinBy3(values("a", "b"), once(1, 2), once(10, 20), lo.T3[string, int, int])))
+
+	// inner lists are still read lazily, so an endless inner list works with an early break
+	endless := func(yield func(int) bool) {
+		for i := 0; ; i++ {
+			if !yield(i) {
+				return
+			}
+		}
+	}
+	var got []lo.Tuple2[string, int]
+	for item := range CrossJoin2(values("a"), endless) {
+		got = append(got, item)
+		if len(got) == 3 {
+			break
+		}
+	}
+	is.Equal([]lo.Tuple2[string, int]{lo.T2("a", 0), lo.T2("a", 1), lo.T2("a", 2)}, got)
 }

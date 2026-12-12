@@ -359,6 +359,7 @@ func ZipBy9[A, B, C, D, E, F, G, H, I, Out any](a iter.Seq[A], b iter.Seq[B], c 
 // CrossJoin2 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/OFe8xjZFjWU
 func CrossJoin2[A, B any](listA iter.Seq[A], listB iter.Seq[B]) iter.Seq[lo.Tuple2[A, B]] {
 	return CrossJoinBy2(listA, listB, lo.T2[A, B])
@@ -367,6 +368,7 @@ func CrossJoin2[A, B any](listA iter.Seq[A], listB iter.Seq[B]) iter.Seq[lo.Tupl
 // CrossJoin3 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/0XrQKOk-vw
 func CrossJoin3[A, B, C any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C]) iter.Seq[lo.Tuple3[A, B, C]] {
 	return CrossJoinBy3(listA, listB, listC, lo.T3[A, B, C])
@@ -375,6 +377,7 @@ func CrossJoin3[A, B, C any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Se
 // CrossJoin4 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/1SmFJ5-zr
 func CrossJoin4[A, B, C, D any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D]) iter.Seq[lo.Tuple4[A, B, C, D]] {
 	return CrossJoinBy4(listA, listB, listC, listD, lo.T4[A, B, C, D])
@@ -383,6 +386,7 @@ func CrossJoin4[A, B, C, D any](listA iter.Seq[A], listB iter.Seq[B], listC iter
 // CrossJoin5 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/2TnGK6-zs
 func CrossJoin5[A, B, C, D, E any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E]) iter.Seq[lo.Tuple5[A, B, C, D, E]] {
 	return CrossJoinBy5(listA, listB, listC, listD, listE, lo.T5[A, B, C, D, E])
@@ -391,6 +395,7 @@ func CrossJoin5[A, B, C, D, E any](listA iter.Seq[A], listB iter.Seq[B], listC i
 // CrossJoin6 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/3UoHL7-zt
 func CrossJoin6[A, B, C, D, E, F any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F]) iter.Seq[lo.Tuple6[A, B, C, D, E, F]] {
 	return CrossJoinBy6(listA, listB, listC, listD, listE, listF, lo.T6[A, B, C, D, E, F])
@@ -399,6 +404,7 @@ func CrossJoin6[A, B, C, D, E, F any](listA iter.Seq[A], listB iter.Seq[B], list
 // CrossJoin7 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/4VpIM8-zu
 func CrossJoin7[A, B, C, D, E, F, G any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G]) iter.Seq[lo.Tuple7[A, B, C, D, E, F, G]] {
 	return CrossJoinBy7(listA, listB, listC, listD, listE, listF, listG, lo.T7[A, B, C, D, E, F, G])
@@ -407,6 +413,7 @@ func CrossJoin7[A, B, C, D, E, F, G any](listA iter.Seq[A], listB iter.Seq[B], l
 // CrossJoin8 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/5WqJN9-zv
 func CrossJoin8[A, B, C, D, E, F, G, H any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G], listH iter.Seq[H]) iter.Seq[lo.Tuple8[A, B, C, D, E, F, G, H]] {
 	return CrossJoinBy8(listA, listB, listC, listD, listE, listF, listG, listH, lo.T8[A, B, C, D, E, F, G, H])
@@ -415,6 +422,7 @@ func CrossJoin8[A, B, C, D, E, F, G, H any](listA iter.Seq[A], listB iter.Seq[B]
 // CrossJoin9 combines every item from one list with every item from others.
 // It is the cartesian product of lists received as arguments.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/6XrKO0-zw
 func CrossJoin9[A, B, C, D, E, F, G, H, I any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G], listH iter.Seq[H], listI iter.Seq[I]) iter.Seq[lo.Tuple9[A, B, C, D, E, F, G, H, I]] {
 	return CrossJoinBy9(listA, listB, listC, listD, listE, listF, listG, listH, listI, lo.T9[A, B, C, D, E, F, G, H, I])
@@ -424,11 +432,14 @@ func CrossJoin9[A, B, C, D, E, F, G, H, I any](listA iter.Seq[A], listB iter.Seq
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/6QGp3W-bQU1
 func CrossJoinBy2[A, B, Out any](listA iter.Seq[A], listB iter.Seq[B], transform func(a A, b B) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB := replay(listB)
+
 		for a := range listA {
-			for b := range listB {
+			for b := range seqB {
 				if !yield(transform(a, b)) {
 					return
 				}
@@ -441,12 +452,15 @@ func CrossJoinBy2[A, B, Out any](listA iter.Seq[A], listB iter.Seq[B], transform
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/8isgTsyfL-t
 func CrossJoinBy3[A, B, C, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], transform func(a A, b B, c C) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC := replay(listB), replay(listC)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
+			for b := range seqB {
+				for c := range seqC {
 					if !yield(transform(a, b, c)) {
 						return
 					}
@@ -460,13 +474,16 @@ func CrossJoinBy3[A, B, C, Out any](listA iter.Seq[A], listB iter.Seq[B], listC 
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/9jthUzgF-u
 func CrossJoinBy4[A, B, C, D, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], transform func(a A, b B, c C, d D) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD := replay(listB), replay(listC), replay(listD)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
 						if !yield(transform(a, b, c, d)) {
 							return
 						}
@@ -481,14 +498,17 @@ func CrossJoinBy4[A, B, C, D, Out any](listA iter.Seq[A], listB iter.Seq[B], lis
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/0XrQKOk-vw
 func CrossJoinBy5[A, B, C, D, E, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], transform func(a A, b B, c C, d D, e E) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD, seqE := replay(listB), replay(listC), replay(listD), replay(listE)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
-						for e := range listE {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
+						for e := range seqE {
 							if !yield(transform(a, b, c, d, e)) {
 								return
 							}
@@ -504,15 +524,18 @@ func CrossJoinBy5[A, B, C, D, E, Out any](listA iter.Seq[A], listB iter.Seq[B], 
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/1SmFJ5-zr
 func CrossJoinBy6[A, B, C, D, E, F, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], transform func(a A, b B, c C, d D, e E, f F) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD, seqE, seqF := replay(listB), replay(listC), replay(listD), replay(listE), replay(listF)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
-						for e := range listE {
-							for f := range listF {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
+						for e := range seqE {
+							for f := range seqF {
 								if !yield(transform(a, b, c, d, e, f)) {
 									return
 								}
@@ -529,16 +552,19 @@ func CrossJoinBy6[A, B, C, D, E, F, Out any](listA iter.Seq[A], listB iter.Seq[B
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/2TnGK6-zs
 func CrossJoinBy7[A, B, C, D, E, F, G, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G], transform func(a A, b B, c C, d D, e E, f F, g G) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD, seqE, seqF, seqG := replay(listB), replay(listC), replay(listD), replay(listE), replay(listF), replay(listG)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
-						for e := range listE {
-							for f := range listF {
-								for g := range listG {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
+						for e := range seqE {
+							for f := range seqF {
+								for g := range seqG {
 									if !yield(transform(a, b, c, d, e, f, g)) {
 										return
 									}
@@ -556,17 +582,20 @@ func CrossJoinBy7[A, B, C, D, E, F, G, Out any](listA iter.Seq[A], listB iter.Se
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/3UoHL7-zt
 func CrossJoinBy8[A, B, C, D, E, F, G, H, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G], listH iter.Seq[H], transform func(a A, b B, c C, d D, e E, f F, g G, h H) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD, seqE, seqF, seqG, seqH := replay(listB), replay(listC), replay(listD), replay(listE), replay(listF), replay(listG), replay(listH)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
-						for e := range listE {
-							for f := range listF {
-								for g := range listG {
-									for h := range listH {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
+						for e := range seqE {
+							for f := range seqF {
+								for g := range seqG {
+									for h := range seqH {
 										if !yield(transform(a, b, c, d, e, f, g, h)) {
 											return
 										}
@@ -585,18 +614,21 @@ func CrossJoinBy8[A, B, C, D, E, F, G, H, Out any](listA iter.Seq[A], listB iter
 // It is the cartesian product of lists received as arguments. The transform function
 // is used to create the output values.
 // Returns an empty list if a list is empty.
+// Will iterate each list once and keep every list after the first in memory.
 // Play: https://go.dev/play/p/4VpIM8-zu
 func CrossJoinBy9[A, B, C, D, E, F, G, H, I, Out any](listA iter.Seq[A], listB iter.Seq[B], listC iter.Seq[C], listD iter.Seq[D], listE iter.Seq[E], listF iter.Seq[F], listG iter.Seq[G], listH iter.Seq[H], listI iter.Seq[I], transform func(a A, b B, c C, d D, e E, f F, g G, h H, i I) Out) iter.Seq[Out] {
 	return func(yield func(Out) bool) {
+		seqB, seqC, seqD, seqE, seqF, seqG, seqH, seqI := replay(listB), replay(listC), replay(listD), replay(listE), replay(listF), replay(listG), replay(listH), replay(listI)
+
 		for a := range listA {
-			for b := range listB {
-				for c := range listC {
-					for d := range listD {
-						for e := range listE {
-							for f := range listF {
-								for g := range listG {
-									for h := range listH {
-										for i := range listI {
+			for b := range seqB {
+				for c := range seqC {
+					for d := range seqD {
+						for e := range seqE {
+							for f := range seqF {
+								for g := range seqG {
+									for h := range seqH {
+										for i := range seqI {
 											if !yield(transform(a, b, c, d, e, f, g, h, i)) {
 												return
 											}
@@ -609,5 +641,33 @@ func CrossJoinBy9[A, B, C, D, E, F, G, H, I, Out any](listA iter.Seq[A], listB i
 				}
 			}
 		}
+	}
+}
+
+// replay reads seq lazily on its first full pass and replays the stored items on later
+// passes. CrossJoinBy reads its inner lists once per outer item, so a single-use sequence
+// (a channel, a reader) would be empty after the first pass without it.
+func replay[T any](seq iter.Seq[T]) iter.Seq[T] {
+	var items []T
+	done := false
+
+	return func(yield func(T) bool) {
+		if done {
+			for _, item := range items {
+				if !yield(item) {
+					return
+				}
+			}
+			return
+		}
+
+		items = items[:0]
+		for item := range seq {
+			items = append(items, item)
+			if !yield(item) {
+				return
+			}
+		}
+		done = true
 	}
 }
