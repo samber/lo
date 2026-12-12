@@ -569,6 +569,7 @@ func TestChunk(t *testing.T) {
 		{name: "uneven split", input: []int{0, 1, 2, 3, 4, 5, 6}, size: 2, expected: [][]int{{0, 1}, {2, 3}, {4, 5}, {6}}},
 		{name: "empty", input: []int{}, size: 2, expected: nil},
 		{name: "single element", input: []int{0}, size: 2, expected: [][]int{{0}}},
+		{name: "oversized chunk", input: []int{1, 2, 3}, size: math.MaxInt, expected: [][]int{{1, 2, 3}}},
 	}
 
 	for _, tt := range tests {
@@ -2460,6 +2461,9 @@ func TestBuffer(t *testing.T) {
 		{name: "full batches", from: 1, to: 6, size: 2, expected: [][]int{{1, 2}, {3, 4}, {5, 6}}},
 		{name: "partial last batch", from: 1, to: 5, size: 2, expected: [][]int{{1, 2}, {3, 4}, {5}}},
 		{name: "empty channel", from: 1, to: 0, size: 2, expected: nil},
+		{name: "oversized buffer", from: 1, to: 3, size: math.MaxInt, expected: [][]int{{1, 2, 3}}},
+		{name: "empty oversized buffer", from: 1, to: 0, size: math.MaxInt, expected: nil},
+		{name: "zero size", from: 1, to: 2, size: 0, expected: [][]int{{1}, {2}}},
 	}
 
 	for _, tt := range tests {
@@ -2470,6 +2474,18 @@ func TestBuffer(t *testing.T) {
 			is.Equal(tt.expected, slices.Collect(Buffer(RangeFrom(tt.from, tt.to), tt.size)))
 		})
 	}
+
+	t.Run("negative size", func(t *testing.T) {
+		t.Parallel()
+		seq := Buffer(Empty[int](), -1)
+		assert.Panics(t, func() { Drain(seq) })
+	})
+
+	t.Run("growing batches", func(t *testing.T) {
+		t.Parallel()
+		batches := slices.Collect(Buffer(Range(201), 100))
+		assert.Equal(t, [][]int{slices.Collect(Range(100)), slices.Collect(RangeFrom(100, 100)), {200}}, batches)
+	})
 
 	t.Run("early termination", func(t *testing.T) {
 		t.Parallel()

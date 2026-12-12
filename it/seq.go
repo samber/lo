@@ -292,24 +292,7 @@ func Chunk[T any](collection iter.Seq[T], size int) iter.Seq[[]T] {
 		panic("it.Chunk: size must be greater than 0")
 	}
 
-	return func(yield func([]T) bool) {
-		var newSlice []T
-		for item := range collection {
-			if newSlice == nil {
-				newSlice = make([]T, 0, size)
-			}
-			newSlice = append(newSlice, item)
-			if len(newSlice) == size {
-				if !yield(newSlice) {
-					return
-				}
-				newSlice = nil
-			}
-		}
-		if newSlice != nil {
-			yield(newSlice)
-		}
-	}
+	return Buffer(collection, size)
 }
 
 // Window creates a sequence of sliding windows of a given size.
@@ -1179,25 +1162,33 @@ func SeqToSeq2[T any](in iter.Seq[T]) iter.Seq2[int, T] {
 	}
 }
 
-// Buffer returns a sequence of slices, each containing up to size items read from the channel.
-// The last slice may be smaller if the channel closes before filling the buffer.
+// Buffer returns a sequence of slices, each containing up to size items read from the sequence.
+// The last slice may be smaller if the sequence ends before filling the buffer.
 // Play: https://go.dev/play/p/zDZdcCA20ut
 func Buffer[T any](seq iter.Seq[T], size int) iter.Seq[[]T] {
 	return func(yield func([]T) bool) {
-		buffer := make([]T, 0, size)
+		if size < 0 {
+			panic("it.Buffer: size must not be negative")
+		}
 
-		seq(func(v T) bool {
-			buffer = append(buffer, v)
-			if len(buffer) < size {
-				return true // keep pulling
+		// The sequence may be much shorter than size. Only preallocate a
+		// full batch once we know the source can fill one.
+		capacity := min(size, 64)
+		var buffer []T
+		for item := range seq {
+			if buffer == nil {
+				buffer = make([]T, 0, capacity)
 			}
-			// Buffer full, yield it
-			result := buffer
-			buffer = make([]T, 0, size) // allocate new buffer
-			return yield(result)        // false = stop, true = continue
-		})
+			buffer = append(buffer, item)
+			if len(buffer) >= size {
+				if !yield(buffer) {
+					return
+				}
+				buffer = nil
+				capacity = size
+			}
+		}
 
-		// Yield remaining partial buffer
 		if len(buffer) > 0 {
 			yield(buffer)
 		}
