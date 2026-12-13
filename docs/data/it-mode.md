@@ -10,11 +10,11 @@ playUrl: "https://go.dev/play/p/c_cmMMA5EhH"
 variantHelpers:
   - iter#math#mode
 similarHelpers:
-  - core#slice#mode
+  - core#math#mode
 position: 40
 ---
 
-Returns the mode (most frequent value) of a collection. If multiple values have the same highest frequency, then multiple values are returned. If the collection is empty, then the zero value of T is returned.
+Returns the mode (most frequent value) of a collection. If multiple values have the same highest frequency, then multiple values are returned. An empty sequence returns an empty slice.
 
 Will iterate through the entire sequence and allocate a map large enough to hold all distinct elements. Long heterogeneous input sequences can cause excessive memory usage.
 
@@ -35,12 +35,12 @@ mode := it.Mode(seq)
 
 ```go
 // Multiple modes
-seq := func(yield func(string) bool) {
-    _ = yield("a")
-    _ = yield("b")
-    _ = yield("a")
-    _ = yield("b")
-}
-mode := it.Mode(seq)
-// mode contains both "a" and "b" (order may vary)
+mode := it.Mode(slices.Values([]int{1, 2, 1, 2}))
+// mode contains both 1 and 2
+```
+
+```go
+// Empty sequence
+mode := it.Mode(slices.Values([]int{}))
+// len(mode) == 0
 ```

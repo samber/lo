@@ -128,7 +128,7 @@ func MeanBy[T any, R constraints.Float | constraints.Integer](collection iter.Se
 
 // Mode returns the mode (most frequent value) of a collection.
 // If multiple values have the same highest frequency, then multiple values are returned.
-// If the collection is empty, then the zero value of T is returned.
+// If the collection is empty, then an empty slice is returned.
 // Will iterate through the entire sequence and allocate a map large enough to hold all distinct elements.
 // Long heterogeneous input sequences can cause excessive memory usage.
 // Play: https://go.dev/play/p/c_cmMMA5EhH
