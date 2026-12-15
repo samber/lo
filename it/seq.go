@@ -892,14 +892,11 @@ func Slice[T any, I ~func(func(T) bool)](collection I, start, end int) I {
 	if start < 0 {
 		start = 0
 	}
-	if end < 0 {
-		end = 0
+	if start >= end {
+		return I(func(func(T) bool) {})
 	}
 
 	return func(yield func(T) bool) {
-		if start >= end {
-			return
-		}
 		var i int
 		for item := range collection {
 			if i >= start && !yield(item) {
