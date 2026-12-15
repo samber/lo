@@ -1052,11 +1052,14 @@ func CutPrefix[T comparable, I ~func(func(T) bool)](collection I, separator []T)
 
 // CutSuffix returns collection without the provided ending suffix and reports
 // whether it found the suffix. If collection doesn't end with suffix, CutSuffix returns collection, false.
-// If suffix is empty, CutSuffix returns collection, true.
-// Will iterate through the entire sequence and allocate a slice large enough to hold all elements.
+// If suffix is empty, CutSuffix returns collection, true, without reading the sequence.
+// Otherwise it reads the entire sequence and allocates a slice large enough to hold all elements.
 // Long input sequences can cause excessive memory usage.
 // Play: https://go.dev/play/p/CTRh9m1UHrZ
 func CutSuffix[T comparable, I ~func(func(T) bool)](collection I, separator []T) (before I, found bool) {
+	if len(separator) == 0 {
+		return collection, true
+	}
 	slice := slices.Collect(iter.Seq[T](collection))
 	result, ok := lo.CutSuffix(slice, separator)
 	return I(slices.Values(result)), ok

@@ -15,7 +15,7 @@ position: 261
 
 CutSuffix returns collection without the provided ending suffix and reports whether it found the suffix.
 If collection doesn't end with suffix, CutSuffix returns collection, false.
-If suffix is empty, CutSuffix returns collection, true.
+If suffix is empty, CutSuffix returns collection, true, without reading the sequence.
 
 ```go
 collection := func(yield func(int) bool) {
