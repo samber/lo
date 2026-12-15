@@ -1,0 +1,2 @@
+# Trivy ignore file, read by the trivy jobs in .github/workflows/security.yml.
+# List one finding ID (for example a CVE) per line to suppress it.
