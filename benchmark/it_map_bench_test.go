@@ -15,7 +15,7 @@ func BenchmarkItKeys(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Keys(m) { //nolint:revive
+				for range it.Keys(m) {
 				}
 			}
 		})
@@ -27,7 +27,7 @@ func BenchmarkItUniqKeys(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.UniqKeys(m) { //nolint:revive
+				for range it.UniqKeys(m) {
 				}
 			}
 		})
@@ -39,7 +39,7 @@ func BenchmarkItValues(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Values(m) { //nolint:revive
+				for range it.Values(m) {
 				}
 			}
 		})
@@ -51,7 +51,7 @@ func BenchmarkItUniqValues(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.UniqValues(m) { //nolint:revive
+				for range it.UniqValues(m) {
 				}
 			}
 		})
@@ -63,7 +63,7 @@ func BenchmarkItEntries(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Entries(m) { //nolint:revive
+				for range it.Entries(m) {
 				}
 			}
 		})
@@ -88,7 +88,7 @@ func BenchmarkItInvert(b *testing.B) {
 		entries := it.Entries(m)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Invert(entries) { //nolint:revive
+				for range it.Invert(entries) {
 				}
 			}
 		})
@@ -111,7 +111,7 @@ func BenchmarkItFilterKeys(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FilterKeys(m, func(_ string, v int) bool { return v%2 == 0 }) { //nolint:revive
+				for range it.FilterKeys(m, func(_ string, v int) bool { return v%2 == 0 }) {
 				}
 			}
 		})
@@ -123,7 +123,7 @@ func BenchmarkItFilterValues(b *testing.B) {
 		m := genMapStringInt(n)
 		b.Run(fmt.Sprintf("map_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FilterValues(m, func(_ string, v int) bool { return v%2 == 0 }) { //nolint:revive
+				for range it.FilterValues(m, func(_ string, v int) bool { return v%2 == 0 }) {
 				}
 			}
 		})
@@ -139,7 +139,7 @@ func BenchmarkItChunkString(b *testing.B) {
 		s := sb.String()
 		b.Run(fmt.Sprintf("len_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.ChunkString(s, 5) { //nolint:revive
+				for range it.ChunkString(s, 5) {
 				}
 			}
 		})
