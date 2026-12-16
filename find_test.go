@@ -1241,6 +1241,33 @@ func TestMinIndexByErr(t *testing.T) {
 			expectedCallbackCount: 2,
 		},
 		{
+			name:                  "minimum in the middle",
+			input:                 []string{"string1", "s2", "string3"},
+			less:                  func(a, b string) (bool, error) { return len(a) < len(b), nil },
+			wantValue:             "s2",
+			wantIndex:             1,
+			wantErr:               false,
+			expectedCallbackCount: 2,
+		},
+		{
+			name:                  "minimum at the end",
+			input:                 []string{"string1", "str2", "s3"},
+			less:                  func(a, b string) (bool, error) { return len(a) < len(b), nil },
+			wantValue:             "s3",
+			wantIndex:             2,
+			wantErr:               false,
+			expectedCallbackCount: 2,
+		},
+		{
+			name:                  "ties keep the first minimum",
+			input:                 []string{"string1", "a", "b", "c"},
+			less:                  func(a, b string) (bool, error) { return len(a) < len(b), nil },
+			wantValue:             "a",
+			wantIndex:             1,
+			wantErr:               false,
+			expectedCallbackCount: 3,
+		},
+		{
 			name:  "error on first comparison",
 			input: []string{"s1", "string2", "s3"},
 			less: func(a, b string) (bool, error) {

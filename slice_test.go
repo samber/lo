@@ -791,27 +791,52 @@ func TestForEach(t *testing.T) {
 
 func TestForEachErr(t *testing.T) {
 	t.Parallel()
-	is := assert.New(t)
 
-	// check of callback is called for every element and in proper order
+	tests := []struct {
+		name            string
+		input           []string
+		failOn          string
+		expectedItems   []string
+		expectedIndexes []int
+		expectedErr     string
+	}{
+		{name: "all elements succeed", input: []string{"a", "b", "c"}, expectedItems: []string{"a", "b", "c"}, expectedIndexes: []int{0, 1, 2}},
+		{name: "error on first element", input: []string{"a", "b", "c"}, failOn: "a", expectedItems: []string{"a"}, expectedIndexes: []int{0}, expectedErr: "'a' is not allowed"},
+		{name: "error on middle element", input: []string{"a", "b", "c"}, failOn: "b", expectedItems: []string{"a", "b"}, expectedIndexes: []int{0, 1}, expectedErr: "'b' is not allowed"},
+		{name: "error on last element", input: []string{"a", "b", "c"}, failOn: "c", expectedItems: []string{"a", "b", "c"}, expectedIndexes: []int{0, 1, 2}, expectedErr: "'c' is not allowed"},
+		{name: "empty input", input: []string{}},
+		{name: "nil input", input: nil},
+	}
 
-	var callParams1 []string
-	var callParams2 []int
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			is := assert.New(t)
 
-	err := ForEachErr([]string{"a", "b", "c"}, func(item string, i int) error {
-		if item == "c" {
-			return errors.New("'c' is not allowed")
-		}
-		callParams1 = append(callParams1, item)
-		callParams2 = append(callParams2, i)
-		return nil
-	})
+			// record every call to check the callback is invoked in order and stops at the first error
+			var items []string
+			var indexes []int
 
-	is.Equal([]string{"a", "b"}, callParams1)
-	is.Equal([]int{0, 1}, callParams2)
-	is.IsIncreasing(callParams2)
-	is.Error(err)
-	is.Equal("'c' is not allowed", err.Error())
+			err := ForEachErr(tt.input, func(item string, i int) error {
+				items = append(items, item)
+				indexes = append(indexes, i)
+				if item == tt.failOn {
+					return fmt.Errorf("'%s' is not allowed", item)
+				}
+				return nil
+			})
+
+			is.Equal(tt.expectedItems, items)
+			is.Equal(tt.expectedIndexes, indexes)
+
+			if tt.expectedErr == "" {
+				is.NoError(err)
+			} else {
+				is.EqualError(err, tt.expectedErr)
+			}
+		})
+	}
 }
 
 func TestForEachWhile(t *testing.T) {
