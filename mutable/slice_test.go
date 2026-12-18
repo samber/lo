@@ -18,7 +18,9 @@ func TestFilter(t *testing.T) {
 			return x%2 == 0
 		})
 
-		is.Equal([]int{2, 4, 3, 4}, input)
+		// Slots past the returned length are zeroed rather than left
+		// holding stale copies (#842).
+		is.Equal([]int{2, 4, 0, 0}, input)
 		is.Equal([]int{2, 4}, result)
 	})
 
@@ -31,7 +33,7 @@ func TestFilter(t *testing.T) {
 			return len(x) > 0
 		})
 
-		is.Equal([]string{"foo", "bar", "", "bar", ""}, input)
+		is.Equal([]string{"foo", "bar", "", "", ""}, input)
 		is.Equal([]string{"foo", "bar"}, result)
 	})
 }
@@ -40,12 +42,14 @@ func TestFilterI(t *testing.T) {
 	t.Parallel()
 	is := assert.New(t)
 
-	r1 := FilterI([]int{1, 2, 3, 4}, func(x, i int) bool {
+	input := []int{1, 2, 3, 4}
+	r1 := FilterI(input, func(x, i int) bool {
 		is.Equal(i, x-1)
 		return x%2 == 0
 	})
 
 	is.Equal([]int{2, 4}, r1)
+	is.Equal([]int{2, 4, 0, 0}, input)
 }
 
 func TestMap(t *testing.T) {

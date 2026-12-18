@@ -409,7 +409,7 @@ newList := lom.Filter(list, func(x int) bool {
 })
 
 list
-// []int{2, 4, 3, 4}
+// []int{2, 4, 0, 0}
 
 newList
 // []int{2, 4}
