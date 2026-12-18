@@ -220,17 +220,13 @@ func substring[T ~string](str T, offset int, length uint) T {
 
 		offset := uint(-offset)
 
-		// If offset is less than or equal to length - take from position to end
+		// Clamp the start before applying the length. Counting the end
+		// backwards first loses runes when the offset precedes the string.
+		start := backwardPos(len(str), offset)
 		if offset <= length {
-			start := backwardPos(len(str), offset)
 			return str[start:]
 		}
-
-		// Otherwise calculate start and end positions
-		end := backwardPos(len(str), offset-length)
-		start := backwardPos(end, length)
-
-		return str[start:end]
+		return substring(str[start:], 0, length)
 	}
 }
 
