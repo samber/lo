@@ -960,6 +960,7 @@ func IsSortedBy[T any, K constraints.Ordered](collection iter.Seq[T], transform 
 }
 
 // Splice inserts multiple elements at index i. The helper is protected against overflow errors.
+// It yields the inserted elements before reading the next item from the input.
 // Play: https://go.dev/play/p/TevQSvDKO_i
 func Splice[T any, I ~func(func(T) bool)](collection I, index int, elements ...T) I {
 	if index < 0 {
@@ -969,23 +970,29 @@ func Splice[T any, I ~func(func(T) bool)](collection I, index int, elements ...T
 	if len(elements) == 0 {
 		return collection
 	}
+	if index == 0 {
+		return Concat(I(slices.Values(elements)), collection)
+	}
 
 	return func(yield func(T) bool) {
-		var i int
+		remaining := index
 		for item := range collection {
-			if i == index {
+			if !yield(item) {
+				return
+			}
+			if remaining == 0 {
+				continue
+			}
+			remaining--
+			if remaining == 0 {
 				for _, element := range elements {
 					if !yield(element) {
 						return
 					}
 				}
 			}
-			if !yield(item) {
-				return
-			}
-			i++
 		}
-		if i <= index {
+		if remaining > 0 {
 			for _, element := range elements {
 				if !yield(element) {
 					return

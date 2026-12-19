@@ -2162,6 +2162,27 @@ func TestIsSortedBy(t *testing.T) {
 
 func TestSplice(t *testing.T) {
 	t.Parallel()
+	t.Run("stopping at an insertion leaves the next channel item unread", func(t *testing.T) {
+		t.Parallel()
+		for _, tc := range []struct {
+			index     int
+			want      []int
+			remaining []int
+		}{
+			{0, []int{4}, []int{1, 2, 3}},
+			{1, []int{1, 4}, []int{2, 3}},
+		} {
+			ch := make(chan int, 3)
+			ch <- 1
+			ch <- 2
+			ch <- 3
+			close(ch)
+			seq := Splice(ChannelToSeq(ch), tc.index, 4, 5)
+			assert.Equal(t, tc.want, slices.Collect(Take(seq, len(tc.want))))
+			assert.Equal(t, tc.remaining, slices.Collect(ChannelToSeq(ch)))
+		}
+	})
+
 	t.Run("normal case", func(t *testing.T) {
 		t.Parallel()
 		is := assert.New(t)
