@@ -22,7 +22,7 @@
 
 - Returning `(ok bool)` is often better than `(err error)`
 - `panic(...)` must be limited
-- Helpers should receive variadic arguments when relevent
+- Helpers should receive variadic arguments when relevant
 - Add variants of your helper when relevant:
   - Variable number of arguments: `lo.Must0`, `lo.Must1`, `lo.Must2`, ...
   - Predicate with index: `lo.SliceToMap` vs `lo.SliceToMapI` 
