@@ -264,3 +264,37 @@ func TestCoalesceSeqSingleUse(t *testing.T) {
 		})
 	}
 }
+
+func TestCoalesceSeqEarlyStopAndReuse(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+
+	// Stopping after the first element must not pull more from the source.
+	result, ok := CoalesceSeq(Empty[int](), values(1, 2, 3))
+	is.True(ok)
+	var got []int
+	for item := range result {
+		got = append(got, item)
+		break
+	}
+	is.Equal([]int{1}, got)
+
+	// Stopping in the middle stops the pull iterator too.
+	result, ok = CoalesceSeq(values(1, 2, 3))
+	is.True(ok)
+	got = nil
+	for item := range result {
+		got = append(got, item)
+		if item == 2 {
+			break
+		}
+	}
+	is.Equal([]int{1, 2}, got)
+
+	// A reusable source can be ranged over again, and the later pass starts it
+	// from the beginning.
+	result, ok = CoalesceSeq(values(1, 2))
+	is.True(ok)
+	is.Equal([]int{1, 2}, slices.Collect(result))
+	is.Equal([]int{1, 2}, slices.Collect(result))
+}
