@@ -931,7 +931,7 @@ slice := lo.Concat([]int{1, 2}, []int{3, 4})
 slice := lo.Concat(nil, []int{1, 2}, nil, []int{3, 4}, nil)
 // []int{1, 2, 3, 4}
 
-slice := lo.Concat[int]()
+slice := lo.Concat([]int{})
 // []int{}
 ```
 ### Interleave
@@ -1101,7 +1101,7 @@ in := []*foo{{baz: "apple", bar: 1}, {baz: "banana", bar: 2}}
 aMap := lo.SliceToMap(in, func (f *foo) (string, int) {
     return f.baz, f.bar
 })
-// map[string][int]{ "apple":1, "banana":2 }
+// map[string]int{"apple": 1, "banana": 2}
 ```
 
 [[play](https://go.dev/play/p/WHa2CfMO3Lr)]
@@ -1122,7 +1122,7 @@ list := []string{"a", "aa", "aaa"}
 result := lo.FilterSliceToMap(list, func(str string) (string, int, bool) {
     return str, len(str), len(str) > 1
 })
-// map[string][int]{"aa":2 "aaa":3}
+// map[string]int{"aa": 2, "aaa": 3}
 ```
 
 [[play](https://go.dev/play/p/2z0rDz2ZSGU)]
@@ -1546,17 +1546,17 @@ result = lo.Splice([]string{"a", "b"}, 42, "1", "2")
 Slices collection around the first instance of separator, returning the part of collection before and after separator. The found result reports whether separator appears in collection. If separator does not appear in s, cut returns collection, empty slice of []T, false.
 
 ```go
-actualLeft, actualRight, result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"b", "c", "d"})
+actualLeft, actualRight, result := lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"b", "c", "d"})
 // actualLeft: []string{"a"}
 // actualRight: []string{"e", "f", "g"}
 // result: true
 
-result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"z"})
+actualLeft, actualRight, result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"z"})
 // actualLeft: []string{"a", "b", "c", "d", "e", "f", "g"}
 // actualRight: []string{}
 // result: false
 
-result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"a", "b"})
+actualLeft, actualRight, result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"a", "b"})
 // actualLeft: []string{}
 // actualRight: []string{"c", "d", "e", "f", "g"}
 // result: true
@@ -1569,15 +1569,15 @@ result = lo.Cut([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"a", "b"})
 Returns collection without the provided leading prefix []T and reports whether it found the prefix. If s doesn't start with prefix, CutPrefix returns collection, false. If prefix is the empty []T, CutPrefix returns collection, true.
 
 ```go
-actualRight, result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"a", "b", "c"})
+actualRight, result := lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"a", "b", "c"})
 // actualRight: []string{"d", "e", "f", "g"}
 // result: true
 
-result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"b"})
+actualRight, result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"b"})
 // actualRight: []string{"a", "b", "c", "d", "e", "f", "g"}
 // result: false
 
-result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{})
+actualRight, result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{})
 // actualRight: []string{"a", "b", "c", "d", "e", "f", "g"}
 // result: true
 ```
@@ -1589,7 +1589,7 @@ result = lo.CutPrefix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{})
 Returns collection without the provided ending suffix []T and reports whether it found the suffix. If it doesn't end with suffix, CutSuffix returns collection, false. If suffix is the empty []T, CutSuffix returns collection, true.
 
 ```go
-actualLeft, result = lo.CutSuffix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"f", "g"})
+actualLeft, result := lo.CutSuffix([]string{"a", "b", "c", "d", "e", "f", "g"}, []string{"f", "g"})
 // actualLeft: []string{"a", "b", "c", "d", "e"}
 // result: true
 
@@ -2095,7 +2095,7 @@ Transforms a map into a slice based on predicate returns true for specific eleme
 ```go
 kv := map[int]string{1: "foo", 2: "bar", 3: "baz"}
 
-result := FilterKeys(kv, func(k int, v string) bool {
+result := lo.FilterKeys(kv, func(k int, v string) bool {
     return v == "foo"
 })
 // [1]
@@ -2122,7 +2122,7 @@ Transforms a map into a slice based on predicate returns true for specific eleme
 ```go
 kv := map[int]string{1: "foo", 2: "bar", 3: "baz"}
 
-result := FilterValues(kv, func(k int, v string) bool {
+result := lo.FilterValues(kv, func(k int, v string) bool {
     return v == "foo"
 })
 // ["foo"]
@@ -2468,7 +2468,7 @@ Splits string into a slice of its words.
 
 ```go
 str := lo.Words("helloWorld")
-// []string{"hello", "world"}
+// []string{"hello", "World"}
 ```
 
 [[play](https://go.dev/play/p/-f3VIQqiaVw)]
@@ -2721,7 +2721,7 @@ for i := 0; i <= 10; i++ {
     ch <- i
 }
 
-children := lo.ChannelDispatcher(ch, 5, 10, DispatchingStrategyRoundRobin[int])
+children := lo.ChannelDispatcher(ch, 5, 10, lo.DispatchingStrategyRoundRobin[int])
 // []<-chan int{...}
 
 consumer := func(c <-chan int) {
@@ -2818,7 +2818,7 @@ Returns a slice built from channel items. Blocks until channel closes.
 list := []int{1, 2, 3, 4, 5}
 ch := lo.SliceToChannel(2, list)
 
-items := ChannelToSlice(ch)
+items := lo.ChannelToSlice(ch)
 // []int{1, 2, 3, 4, 5}
 ```
 
@@ -2876,6 +2876,7 @@ for {
 Creates a slice of n elements from a channel, with timeout. Returns the slice, the slice length, the read time and the channel status (opened/closed).
 
 ```go
+ch := make(chan int)
 ctx, cancel := context.WithCancel(context.TODO())
 go func() {
     ch <- 0
@@ -2888,6 +2889,7 @@ go func() {
     time.Sleep(10*time.Millisecond)
     ch <- 4
     time.Sleep(10*time.Millisecond)
+    close(ch)
     cancel()
 }()
 
@@ -3051,7 +3053,7 @@ ok := lo.Every([]int{0, 1, 2, 3, 4, 5}, []int{0, 6})
 Returns true if the predicate returns true for all elements in the collection or if the collection is empty.
 
 ```go
-b := EveryBy([]int{1, 2, 3, 4}, func(x int) bool {
+b := lo.EveryBy([]int{1, 2, 3, 4}, func(x int) bool {
     return x < 5
 })
 // true
@@ -3080,7 +3082,7 @@ Returns true if the predicate returns true for any of the elements in the collec
 If the collection is empty SomeBy returns false.
 
 ```go
-b := SomeBy([]int{1, 2, 3, 4}, func(x int) bool {
+b := lo.SomeBy([]int{1, 2, 3, 4}, func(x int) bool {
     return x < 3
 })
 // true
@@ -3091,9 +3093,9 @@ b := SomeBy([]int{1, 2, 3, 4}, func(x int) bool {
 Returns true if no element of a subset is contained in a collection or if the subset is empty.
 
 ```go
-b := None([]int{0, 1, 2, 3, 4, 5}, []int{0, 2})
+b := lo.None([]int{0, 1, 2, 3, 4, 5}, []int{0, 2})
 // false
-b := None([]int{0, 1, 2, 3, 4, 5}, []int{-1, 6})
+b := lo.None([]int{0, 1, 2, 3, 4, 5}, []int{-1, 6})
 // true
 ```
 
@@ -3104,7 +3106,7 @@ b := None([]int{0, 1, 2, 3, 4, 5}, []int{-1, 6})
 Returns true if the predicate returns true for none of the elements in the collection or if the collection is empty.
 
 ```go
-b := NoneBy([]int{1, 2, 3, 4}, func(x int) bool {
+b := lo.NoneBy([]int{1, 2, 3, 4}, func(x int) bool {
     return x < 0
 })
 // true
@@ -3252,7 +3254,7 @@ filteredUsers := lo.WithoutBy(users, getID, excludedIDs...)
 
 ```go
 // Use WithoutByErr when the iteratee can return an error
-type struct User {
+type User struct {
     ID int
     Name string
 }
@@ -3615,7 +3617,7 @@ min, err := lo.MinByErr([]string{"s1", "string2", "s3"}, func(item string, min s
     }
     return len(item) < len(min), nil
 })
-// "s1", error("string2 is not allowed")
+// "", error("string2 is not allowed")
 ```
 
 ### MinIndexBy
@@ -4027,7 +4029,7 @@ Useful to avoid nil-pointer dereferencing in initializations, or avoid running u
 ```go
 var s *string
 
-someStr := TernaryF(s == nil, func() string { return uuid.New().String() }, func() string { return *s })
+someStr := lo.TernaryF(s == nil, func() string { return uuid.New().String() }, func() string { return *s })
 // ef782193-c30c-4e2e-a7ae-f8ab5e125e02
 ```
 
@@ -4082,19 +4084,19 @@ result := lo.IfF(true, func () int {
 ### Switch / Case / Default
 
 ```go
-result := lo.Switch(1).
+result := lo.Switch[int, string](1).
     Case(1, "1").
     Case(2, "2").
     Default("3")
 // "1"
 
-result := lo.Switch(2).
+result := lo.Switch[int, string](2).
     Case(1, "1").
     Case(2, "2").
     Default("3")
 // "2"
 
-result := lo.Switch(42).
+result := lo.Switch[int, string](42).
     Case(1, "1").
     Case(2, "2").
     Default("3")
@@ -4104,7 +4106,7 @@ result := lo.Switch(42).
 Using callbacks:
 
 ```go
-result := lo.Switch(1).
+result := lo.Switch[int, string](1).
     CaseF(1, func() string {
         return "1"
     }).
@@ -4120,7 +4122,7 @@ result := lo.Switch(1).
 Mixed:
 
 ```go
-result := lo.Switch(1).
+result := lo.Switch[int, string](1).
     CaseF(1, func() string {
         return "1"
     }).
@@ -4204,7 +4206,7 @@ Returns a pointer copy of value if it's nonzero.
 Otherwise, returns nil pointer.
 
 ```go
-ptr := lo.EmptyableToPtr(nil)
+ptr := lo.EmptyableToPtr[[]int](nil)
 // nil
 
 ptr := lo.EmptyableToPtr("")
@@ -4226,7 +4228,7 @@ str := "hello world"
 value := lo.FromPtr(&str)
 // "hello world"
 
-value := lo.FromPtr(nil)
+value := lo.FromPtr[string](nil)
 // ""
 ```
 
@@ -4298,10 +4300,10 @@ elements := lo.ToAnySlice([]int{1, 5, 1})
 Returns a slice with all elements mapped to a type. Returns false in case of type conversion failure.
 
 ```go
-elements, ok := lo.FromAnySlice([]any{"foobar", 42})
+elements, ok := lo.FromAnySlice[string]([]any{"foobar", 42})
 // []string{}, false
 
-elements, ok := lo.FromAnySlice([]any{"foobar", "42"})
+elements, ok := lo.FromAnySlice[string]([]any{"foobar", "42"})
 // []string{"foobar", "42"}, true
 ```
 
@@ -4682,7 +4684,7 @@ f := func() {
 	println("Called three times in every 100ms")
 }
 
-throttle, reset := lo.NewThrottleWithCount(100 * time.Millisecond, f)
+throttle, reset := lo.NewThrottleWithCount(100*time.Millisecond, 3, f)
 
 for j := 0; j < 10; j++ {
 	throttle()
@@ -4700,7 +4702,7 @@ f := func(key string) {
 	println(key, "Called three times in every 100ms")
 }
 
-throttle, reset := lo.NewThrottleByWithCount(100 * time.Millisecond, f)
+throttle, reset := lo.NewThrottleByWithCount(100*time.Millisecond, 3, f)
 
 for j := 0; j < 10; j++ {
 	throttle("foo")
@@ -4708,7 +4710,7 @@ for j := 0; j < 10; j++ {
 }
 
 reset()
-throttle()
+throttle("foo")
 ```
 
 ### Synchronize
@@ -4775,7 +4777,7 @@ ch := lo.Async2(func() (int, string) {
 Implements a Saga pattern.
 
 ```go
-transaction := NewTransaction().
+transaction := lo.NewTransaction[int]().
     Then(
         func(state int) (int, error) {
             fmt.Println("step 1")
@@ -5028,13 +5030,13 @@ str, ok := lo.TryOr(func() (string, error) {
 // world
 // false
 
-str, ok := lo.TryOr(func() error {
+str, ok := lo.TryOr(func() (string, error) {
     return "hello", nil
 }, "world")
 // hello
 // true
 
-str, ok := lo.TryOr(func() error {
+str, ok := lo.TryOr(func() (string, error) {
     return "hello", errors.New("error")
 }, "world")
 // world
@@ -5080,13 +5082,12 @@ The same behavior as `Try`, but calls the catch function in case of error.
 ```go
 caught := false
 
-ok := lo.TryCatch(func() error {
+lo.TryCatch(func() error {
     panic("error")
     return nil
 }, func() {
     caught = true
 })
-// false
 // caught == true
 ```
 
@@ -5099,13 +5100,12 @@ The same behavior as `TryWithErrorValue`, but calls the catch function in case o
 ```go
 caught := false
 
-ok := lo.TryCatchWithErrorValue(func() error {
+lo.TryCatchWithErrorValue(func() error {
     panic("error")
     return nil
 }, func(val any) {
     caught = val == "error"
 })
-// false
 // caught == true
 ```
 
