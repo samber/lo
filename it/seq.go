@@ -443,19 +443,19 @@ func Interleave[T any](collections ...iter.Seq[T]) iter.Seq[T] {
 			next[i], stop = iter.Pull(c)
 			defer stop()
 		}
-		var done int
-		for done < len(next) {
-			done = 0
-			for i, n := range next {
-				if n == nil {
-					done++
-				} else if t, ok := n(); !ok {
-					next[i] = nil
-					done++
-				} else if !yield(t) {
-					return
+		for len(next) > 0 {
+			// Keep only live iterators in order. Each write is at or behind the current read.
+			active := next[:0]
+			for _, n := range next {
+				if t, ok := n(); ok {
+					if !yield(t) {
+						return
+					}
+					active = append(active, n)
 				}
 			}
+			clear(next[len(active):])
+			next = active
 		}
 	}
 }

@@ -396,6 +396,19 @@ func BenchmarkItInterleave(b *testing.B) {
 	}
 }
 
+func BenchmarkItInterleaveSkewed(b *testing.B) {
+	inputs := make([]iter.Seq[int], 1024)
+	inputs[0] = genInts(32_768)
+	for i := 1; i < len(inputs); i++ {
+		inputs[i] = genInts(1)
+	}
+
+	b.ResetTimer()
+	for range b.N {
+		it.Drain(it.Interleave(inputs...))
+	}
+}
+
 func BenchmarkItShuffle(b *testing.B) {
 	for _, n := range itLengths {
 		ints := genInts(n)
