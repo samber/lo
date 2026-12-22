@@ -410,6 +410,10 @@ func isASCIIUpper(c byte) bool  { return 'A' <= c && c <= 'Z' }
 func isASCIIDigit(c byte) bool  { return '0' <= c && c <= '9' }
 func isASCIILetter(c byte) bool { return isASCIILower(c) || isASCIIUpper(c) }
 
+func isAcronymBoundary(c, d, e byte) bool {
+	return isASCIIUpper(c) && isASCIIUpper(d) && isASCIILower(e)
+}
+
 // splitWordBoundaries inserts a space at case and letter/digit boundaries.
 // The manual scan follows the boundary rules of the regexp
 // `([a-z])([A-Z0-9])|([a-zA-Z])([0-9])|([0-9])([a-zA-Z])|([A-Z])([A-Z])([a-z])`
@@ -417,6 +421,8 @@ func isASCIILetter(c byte) bool { return isASCIILower(c) || isASCIIUpper(c) }
 // Matches normally do not overlap. When a lowercase letter or digit is followed
 // by two uppercase letters, the scan resumes at the first uppercase letter.
 // For example, `tX` and `XCo` overlap in `getXCoordinate`, yielding `get X Coordinate`.
+// After two uppercase letters and a lowercase letter, the scan resumes at the
+// lowercase letter so `IDs` and `sM` can overlap in `userIDsMap`.
 func splitWordBoundaries(s string) []byte {
 	out := make([]byte, 0, len(s)+8)
 	i := 0
@@ -437,12 +443,10 @@ func splitWordBoundaries(s string) []byte {
 				i += 2
 				continue
 			}
-			if i+2 < len(s) {
-				if e := s[i+2]; isASCIIUpper(c) && isASCIIUpper(d) && isASCIILower(e) {
-					out = append(out, c, ' ', d, e)
-					i += 3
-					continue
-				}
+			if i+2 < len(s) && isAcronymBoundary(c, d, s[i+2]) {
+				out = append(out, c, ' ', d)
+				i += 2
+				continue
 			}
 		}
 		out = append(out, c)

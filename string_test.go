@@ -420,6 +420,18 @@ func TestAllCase(t *testing.T) {
 			KebabCase:  "set-y-offset",
 			SnakeCase:  "set_y_offset",
 		}},
+		{in: "userIDsMap", want: output{
+			PascalCase: "UserIDsMap",
+			CamelCase:  "userIDsMap",
+			KebabCase:  "user-i-ds-map",
+			SnakeCase:  "user_i_ds_map",
+		}},
+		{in: "IDsToRemove", want: output{
+			PascalCase: "IDsToRemove",
+			CamelCase:  "iDsToRemove",
+			KebabCase:  "i-ds-to-remove",
+			SnakeCase:  "i_ds_to_remove",
+		}},
 		{in: "JSON_blob", want: output{
 			PascalCase: "JsonBlob",
 			CamelCase:  "jsonBlob",
@@ -535,6 +547,8 @@ func TestWords(t *testing.T) {
 		{"HTTPCode", []string{"HTTP", "Code"}},
 		{"getXCoordinate", []string{"get", "X", "Coordinate"}},
 		{"setYOffset", []string{"set", "Y", "Offset"}},
+		{"userIDsMap", []string{"user", "I", "Ds", "Map"}},
+		{"IDsToRemove", []string{"I", "Ds", "To", "Remove"}},
 		{"Int8Value", []string{"Int", "8", "Value"}},
 	}
 	for _, tc := range testCases {
