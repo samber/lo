@@ -410,11 +410,19 @@ func isASCIIUpper(c byte) bool  { return 'A' <= c && c <= 'Z' }
 func isASCIIDigit(c byte) bool  { return '0' <= c && c <= '9' }
 func isASCIILetter(c byte) bool { return isASCIILower(c) || isASCIIUpper(c) }
 
-// splitWordBoundaries inserts a space at case and letter/digit boundaries. It is the
-// manual-scan equivalent of replacing
+func isAcronymBoundary(c, d, e byte) bool {
+	return isASCIIUpper(c) && isASCIIUpper(d) && isASCIILower(e)
+}
+
+// splitWordBoundaries inserts a space at case and letter/digit boundaries.
+// The manual scan follows the boundary rules of the regexp
 // `([a-z])([A-Z0-9])|([a-zA-Z])([0-9])|([0-9])([a-zA-Z])|([A-Z])([A-Z])([a-z])`
-// with `$1$3$5$7 $2$4$6$8$9`, preserving the regexp's non-overlapping
-// leftmost-match consumption.
+// with replacement `$1$3$5$7 $2$4$6$8$9`.
+// Matches normally do not overlap. When a lowercase letter or digit is followed
+// by two uppercase letters, the scan resumes at the first uppercase letter.
+// For example, `tX` and `XCo` overlap in `getXCoordinate`, yielding `get X Coordinate`.
+// After two uppercase letters and a lowercase letter, the scan resumes at the
+// lowercase letter so `IDs` and `sM` can overlap in `userIDsMap`.
 func splitWordBoundaries(s string) []byte {
 	out := make([]byte, 0, len(s)+8)
 	i := 0
@@ -425,16 +433,20 @@ func splitWordBoundaries(s string) []byte {
 			if (isASCIILower(c) && (isASCIIUpper(d) || isASCIIDigit(d))) ||
 				(isASCIILetter(c) && isASCIIDigit(d)) ||
 				(isASCIIDigit(c) && isASCIILetter(d)) {
+				// Recheck the X in getXCoordinate so we also split before Coordinate.
+				if isASCIIUpper(d) && i+2 < len(s) && isASCIIUpper(s[i+2]) {
+					out = append(out, c, ' ')
+					i++
+					continue
+				}
 				out = append(out, c, ' ', d)
 				i += 2
 				continue
 			}
-			if i+2 < len(s) {
-				if e := s[i+2]; isASCIIUpper(c) && isASCIIUpper(d) && isASCIILower(e) {
-					out = append(out, c, ' ', d, e)
-					i += 3
-					continue
-				}
+			if i+2 < len(s) && isAcronymBoundary(c, d, s[i+2]) {
+				out = append(out, c, ' ', d)
+				i += 2
+				continue
 			}
 		}
 		out = append(out, c)
