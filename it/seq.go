@@ -25,7 +25,7 @@ func Length[T any](collection iter.Seq[T]) int {
 
 // Drain consumes an entire sequence.
 func Drain[T any](collection iter.Seq[T]) {
-	for range collection { //nolint:revive
+	for range collection {
 	}
 }
 
