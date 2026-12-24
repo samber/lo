@@ -1925,23 +1925,26 @@ func TestSlice(t *testing.T) {
 		start    int
 		end      int
 		expected []int
+		consumed int
 	}{
 		{name: "empty range at start", start: 0, end: 0, expected: nil},
-		{name: "single element at start", start: 0, end: 1, expected: []int{0}},
-		{name: "full range", start: 0, end: 5, expected: []int{0, 1, 2, 3, 4}},
-		{name: "end beyond collection", start: 0, end: 6, expected: []int{0, 1, 2, 3, 4}},
+		{name: "single element at start", start: 0, end: 1, expected: []int{0}, consumed: 1},
+		{name: "full range", start: 0, end: 5, expected: []int{0, 1, 2, 3, 4}, consumed: 5},
+		{name: "end beyond collection", start: 0, end: 6, expected: []int{0, 1, 2, 3, 4}, consumed: 5},
 		{name: "empty range in middle", start: 1, end: 1, expected: nil},
-		{name: "from middle to end", start: 1, end: 5, expected: []int{1, 2, 3, 4}},
-		{name: "from middle beyond end", start: 1, end: 6, expected: []int{1, 2, 3, 4}},
-		{name: "last element", start: 4, end: 5, expected: []int{4}},
+		{name: "bounded range", start: 1, end: 3, expected: []int{1, 2}, consumed: 3},
+		{name: "reversed range", start: 3, end: 1, expected: nil},
+		{name: "from middle to end", start: 1, end: 5, expected: []int{1, 2, 3, 4}, consumed: 5},
+		{name: "from middle beyond end", start: 1, end: 6, expected: []int{1, 2, 3, 4}, consumed: 5},
+		{name: "last element", start: 4, end: 5, expected: []int{4}, consumed: 5},
 		{name: "empty range at end", start: 5, end: 5, expected: nil},
 		{name: "start beyond collection end before", start: 6, end: 5, expected: nil},
 		{name: "start and end beyond collection", start: 6, end: 6, expected: nil},
 		{name: "start after end", start: 1, end: 0, expected: nil},
 		{name: "start after end both large", start: 5, end: 0, expected: nil},
 		{name: "start beyond collection end within", start: 6, end: 4, expected: nil},
-		{name: "start and end both beyond collection", start: 6, end: 7, expected: nil},
-		{name: "negative start clamped to zero", start: -10, end: 2, expected: []int{0, 1}},
+		{name: "start and end both beyond collection", start: 6, end: 7, expected: nil, consumed: 5},
+		{name: "negative start clamped to zero", start: -10, end: 2, expected: []int{0, 1}, consumed: 2},
 		{name: "negative end clamped to zero", start: -10, end: -1, expected: nil},
 	}
 
@@ -1950,7 +1953,15 @@ func TestSlice(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			is := assert.New(t)
-			is.Equal(tt.expected, slices.Collect(Slice(values(0, 1, 2, 3, 4), tt.start, tt.end)))
+			consumed := 0
+			input := Times(5, func(i int) int {
+				consumed++
+				return i
+			})
+			seq := Slice(input, tt.start, tt.end)
+			is.Zero(consumed)
+			is.Equal(tt.expected, slices.Collect(seq))
+			is.Equal(tt.consumed, consumed)
 		})
 	}
 
