@@ -1009,26 +1009,18 @@ func CutPrefix[T comparable, I ~func(func(T) bool)](collection I, separator []T)
 	next, stop := iter.Pull(iter.Seq[T](collection))
 	for i := range separator {
 		item, ok := next()
-		if !ok {
+		if !ok || item != separator[i] {
+			// The caller may reuse the separator before iterating the result.
+			// Only a failed cut needs to replay the already consumed prefix.
+			matched := slices.Clone(separator[:i])
 			return func(yield func(T) bool) {
 				defer stop()
-				for j := range i {
-					if !yield(separator[j]) {
+				for _, value := range matched {
+					if !yield(value) {
 						return
 					}
 				}
-			}, false
-		}
-
-		if item != separator[i] {
-			return func(yield func(T) bool) {
-				defer stop()
-				for j := range i {
-					if !yield(separator[j]) {
-						return
-					}
-				}
-				if ok && !yield(item) {
+				if !ok || !yield(item) {
 					return
 				}
 				for {
