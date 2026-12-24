@@ -338,31 +338,43 @@ func Sliding[T any](collection iter.Seq[T], size, step int) iter.Seq[[]T] {
 	}
 
 	return func(yield func([]T) bool) {
-		buffer := make([]T, size)
-		count := 0
+		// The sequence may be shorter than size. Start with a bounded initial
+		// capacity and only preallocate full windows once the input can fill one.
+		capacity := min(size, 64)
+		var buffer []T
 		offset := step - size
 
 		switch {
 		case offset == 0:
 			// Adjacent windows: no overlap, no gap.
-			for buffer[count] = range collection {
-				if count++; count == size {
-					if !yield(append(make([]T, 0, size), buffer...)) {
+			for item := range collection {
+				if buffer == nil {
+					buffer = make([]T, 0, capacity)
+				}
+				buffer = append(buffer, item)
+				if len(buffer) == size {
+					if !yield(buffer[:size:size]) {
 						return
 					}
-					count = 0
+					buffer = nil
+					capacity = size
 				}
 			}
 
 		case offset < 0:
 			// Overlap: next window starts inside the current one; keep tail in buffer.
-			for buffer[count] = range collection {
-				if count++; count == size {
+			for item := range collection {
+				if buffer == nil {
+					buffer = make([]T, 0, capacity)
+				}
+				buffer = append(buffer, item)
+				if len(buffer) == size {
 					if !yield(append(make([]T, 0, size), buffer...)) {
 						return
 					}
-					count -= step
-					copy(buffer, buffer[step:])
+					n := copy(buffer, buffer[step:])
+					clear(buffer[n:])
+					buffer = buffer[:n]
 				}
 			}
 
@@ -374,12 +386,16 @@ func Sliding[T any](collection iter.Seq[T], size, step int) iter.Seq[[]T] {
 					skip--
 					continue
 				}
-				buffer[count] = item
-				if count++; count == size {
-					if !yield(append(make([]T, 0, size), buffer...)) {
+				if buffer == nil {
+					buffer = make([]T, 0, capacity)
+				}
+				buffer = append(buffer, item)
+				if len(buffer) == size {
+					if !yield(buffer[:size:size]) {
 						return
 					}
-					count = 0
+					buffer = nil
+					capacity = size
 					skip = offset
 				}
 			}

@@ -630,6 +630,13 @@ func TestWindow(t *testing.T) {
 			Window(values(1, 2, 3), -1)
 		})
 	})
+
+	t.Run("oversized window on short or empty input", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.Nil(slices.Collect(Window(values[int](), math.MaxInt)))
+		is.Nil(slices.Collect(Window(values(1, 2, 3), math.MaxInt)))
+	})
 }
 
 func TestSliding(t *testing.T) {
@@ -753,6 +760,76 @@ func TestSliding(t *testing.T) {
 		is := assert.New(t)
 		result24 := Sliding(values(true, false, true, false, true), 3, 2)
 		is.Equal([][]bool{{true, false, true}, {true, false, true}}, slices.Collect(result24))
+	})
+
+	t.Run("oversized window on short or empty input", func(t *testing.T) {
+		t.Parallel()
+		cases := []struct {
+			name  string
+			input []int
+			size  int
+			step  int
+		}{
+			{name: "empty overlap", input: nil, size: math.MaxInt, step: 1},
+			{name: "short overlap", input: []int{1, 2, 3}, size: math.MaxInt, step: 1},
+			{name: "empty adjacent", input: nil, size: math.MaxInt, step: math.MaxInt},
+			{name: "short adjacent", input: []int{1, 2, 3}, size: math.MaxInt, step: math.MaxInt},
+			{name: "empty gapped", input: nil, size: math.MaxInt - 1, step: math.MaxInt},
+			{name: "short gapped", input: []int{1, 2, 3}, size: math.MaxInt - 1, step: math.MaxInt},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+				is := assert.New(t)
+				is.Nil(slices.Collect(Sliding(values(tc.input...), tc.size, tc.step)))
+			})
+		}
+	})
+
+	t.Run("window larger than initial buffer cap", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		input := make([]int, 150)
+		for i := range input {
+			input[i] = i
+		}
+		// Overlap: size=70, step=35 -> windows [0..70), [35..105), [70..140)
+		overlap := slices.Collect(Sliding(slices.Values(input), 70, 35))
+		is.Len(overlap, 3)
+		is.Equal(input[0:70], overlap[0])
+		is.Equal(input[35:105], overlap[1])
+		is.Equal(input[70:140], overlap[2])
+
+		// Adjacent: size=70, step=70 -> windows [0..70), [70..140)
+		adjacent := slices.Collect(Sliding(slices.Values(input), 70, 70))
+		is.Len(adjacent, 2)
+		is.Equal(input[0:70], adjacent[0])
+		is.Equal(input[70:140], adjacent[1])
+
+		// Gapped: size=70, step=75 -> windows [0..70), [75..145)
+		gapped := slices.Collect(Sliding(slices.Values(input), 70, 75))
+		is.Len(gapped, 2)
+		is.Equal(input[0:70], gapped[0])
+		is.Equal(input[75:145], gapped[1])
+	})
+
+	t.Run("yielded windows are independent", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		for _, step := range []int{1, 3, 4} {
+			var collected [][]int
+			for w := range Sliding(values(1, 2, 3, 4, 5, 6, 7), 3, step) {
+				w[0] = -1
+				collected = append(collected, w)
+			}
+			if step == 1 {
+				is.Equal([][]int{{-1, 2, 3}, {-1, 3, 4}, {-1, 4, 5}, {-1, 5, 6}, {-1, 6, 7}}, collected)
+			} else if step == 3 {
+				is.Equal([][]int{{-1, 2, 3}, {-1, 5, 6}}, collected)
+			} else {
+				is.Equal([][]int{{-1, 2, 3}, {-1, 6, 7}}, collected)
+			}
+		}
 	})
 
 	t.Run("early termination", func(t *testing.T) {
