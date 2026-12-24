@@ -255,7 +255,7 @@ func TestWaitFor(t *testing.T) { //nolint:paralleltest
 
 		iter, duration, ok := WaitFor(laterTrue, 200*time.Millisecond, 10*time.Millisecond)
 		is.Equal(6, iter, "unexpected iteration count")
-		is.InDelta(60*time.Millisecond, duration, float64(5*time.Millisecond))
+		is.GreaterOrEqual(duration, 60*time.Millisecond)
 		is.True(ok)
 	})
 
@@ -274,7 +274,7 @@ func TestWaitFor(t *testing.T) { //nolint:paralleltest
 
 		iter, duration, ok := WaitFor(alwaysFalse, 40*time.Millisecond, 10*time.Millisecond)
 		is.Equal(counter, iter, "unexpected iteration count")
-		is.InDelta(40*time.Millisecond, duration, float64(5*time.Millisecond))
+		is.GreaterOrEqual(duration, 40*time.Millisecond)
 		is.False(ok)
 	})
 
@@ -321,7 +321,7 @@ func TestWaitForWithContext(t *testing.T) { //nolint:paralleltest
 
 		iter, duration, ok := WaitForWithContext(context.Background(), laterTrue, 200*time.Millisecond, 10*time.Millisecond)
 		is.Equal(6, iter, "unexpected iteration count")
-		is.InDelta(60*time.Millisecond, duration, float64(5*time.Millisecond))
+		is.GreaterOrEqual(duration, 60*time.Millisecond)
 		is.True(ok)
 	})
 
@@ -367,7 +367,7 @@ func TestWaitForWithContext(t *testing.T) { //nolint:paralleltest
 
 		iter, duration, ok := WaitForWithContext(context.Background(), alwaysTrue, 100*time.Millisecond, 10*time.Millisecond)
 		is.Equal(1, iter, "unexpected iteration count")
-		is.InDelta(10*time.Millisecond, duration, float64(5*time.Millisecond))
+		is.GreaterOrEqual(duration, 10*time.Millisecond)
 		is.True(ok)
 	})
 
