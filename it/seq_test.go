@@ -2269,6 +2269,17 @@ func TestCutPrefix(t *testing.T) {
 		})
 	}
 
+	t.Run("reusing the separator after a failed cut", func(t *testing.T) {
+		t.Parallel()
+		for _, input := range [][]int{{1, 2}, {1, 2, 4, 5}} {
+			separator := []int{1, 2, 3}
+			after, found := CutPrefix(slices.Values(input), separator)
+			assert.False(t, found)
+			separator[0] = 9
+			assert.Equal(t, input, slices.Collect(after))
+		}
+	})
+
 	t.Run("breaks on the mismatched item itself, after the replayed prefix", func(t *testing.T) {
 		t.Parallel()
 		is := assert.New(t)
