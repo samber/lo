@@ -2,6 +2,7 @@ package lo
 
 import (
 	"errors"
+	"math"
 	"strconv"
 	"testing"
 
@@ -152,28 +153,110 @@ func TestEveryBy(t *testing.T) {
 	}
 }
 
-func TestSome(t *testing.T) {
+// TestSome_small exercises the small-scan path (all subsets here are
+// <= someSmallSubset). See TestSome_large for the map-based path.
+func TestSome_small(t *testing.T) {
 	t.Parallel()
+	is := assert.New(t)
+
+	type myInts []int
+	collection := []int{0, 1, 2, 3, 4, 5}
+	nan := math.NaN()
+	negZero := math.Copysign(0, -1)
 
 	tests := []struct {
-		name     string
-		subset   []int
-		expected bool
+		name       string
+		collection []int
+		subset     []int
+		expected   bool
 	}{
-		{name: "some elements present", subset: []int{0, 2}, expected: true},
-		{name: "one element present", subset: []int{0, 6}, expected: true},
-		{name: "no elements present", subset: []int{-1, 6}, expected: false},
-		{name: "empty subset", subset: []int{}, expected: false},
+		{name: "some elements present", collection: collection, subset: []int{0, 2}, expected: true},
+		{name: "one element present", collection: collection, subset: []int{0, 6}, expected: true},
+		{name: "last subset element matches first item", collection: collection, subset: []int{-1, -2, -3, 0}, expected: true},
+		{name: "single element present at start", collection: collection, subset: []int{0}, expected: true},
+		{name: "single element present at end", collection: collection, subset: []int{5}, expected: true},
+		{name: "single element absent", collection: collection, subset: []int{6}, expected: false},
+		{name: "no elements present", collection: collection, subset: []int{-1, 6}, expected: false},
+		{name: "empty subset", collection: collection, subset: []int{}, expected: false},
+		{name: "nil subset", collection: collection, subset: nil, expected: false},
+		{name: "empty collection", collection: []int{}, subset: []int{0, 1}, expected: false},
+		{name: "nil collection", collection: nil, subset: []int{0, 1}, expected: false},
 	}
 
 	for _, tt := range tests {
 		tt := tt
+		is.LessOrEqual(len(tt.subset), someSmallSubset, "sanity check: subset must not exceed someSmallSubset")
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			is := assert.New(t)
-			is.Equal(tt.expected, Some([]int{0, 1, 2, 3, 4, 5}, tt.subset))
+			is.Equal(tt.expected, Some(tt.collection, tt.subset))
 		})
 	}
+
+	t.Run("named slice type", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.True(Some(myInts{1, 2, 3}, myInts{2}))
+		is.False(Some(myInts{1, 2, 3}, myInts{4, 5}))
+	})
+
+	t.Run("NaN never matches", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.False(Some([]float64{nan, 1}, []float64{nan}))
+		is.False(Some([]float64{nan, 1}, []float64{nan, 2}))
+	})
+
+	t.Run("negative and positive zero match", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.True(Some([]float64{0}, []float64{negZero}))
+		is.True(Some([]float64{0, 1}, []float64{2, negZero}))
+	})
+}
+
+// TestSome_large exercises the map-based path (all subsets here exceed
+// someSmallSubset). See TestSome_small for the linear-scan path.
+func TestSome_large(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+
+	collection := []int{0, 1, 2, 3, 4, 5}
+	nan := math.NaN()
+
+	tests := []struct {
+		name       string
+		collection []int
+		subset     []int
+		expected   bool
+	}{
+		{name: "large subset matches", collection: collection, subset: []int{10, 11, 12, 13, 5}, expected: true},
+		{name: "large subset no match", collection: collection, subset: []int{10, 11, 12, 13, 14}, expected: false},
+		{name: "empty collection", collection: []int{}, subset: []int{10, 11, 12, 13, 14}, expected: false},
+		{name: "nil collection", collection: nil, subset: []int{10, 11, 12, 13, 14}, expected: false},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		is.Greater(len(tt.subset), someSmallSubset, "sanity check: subset must exceed someSmallSubset")
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			is := assert.New(t)
+			is.Equal(tt.expected, Some(tt.collection, tt.subset))
+		})
+	}
+
+	t.Run("NaN never matches", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.False(Some([]float64{nan, 1}, []float64{nan, 2, 3, 4, 5}))
+	})
+
+	t.Run("negative and positive zero match", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.True(Some([]float64{0}, []float64{1, 2, 3, 4, math.Copysign(0, -1)}))
+	})
 }
 
 func TestSomeBy(t *testing.T) {
@@ -201,28 +284,108 @@ func TestSomeBy(t *testing.T) {
 	}
 }
 
-func TestNone(t *testing.T) {
+// TestNone_small exercises the small-scan path (all subsets here are
+// <= someSmallSubset). See TestNone_large for the map-based path.
+func TestNone_small(t *testing.T) {
 	t.Parallel()
+	is := assert.New(t)
+
+	type myInts []int
+	collection := []int{0, 1, 2, 3, 4, 5}
+	nan := math.NaN()
+	negZero := math.Copysign(0, -1)
 
 	tests := []struct {
-		name     string
-		subset   []int
-		expected bool
+		name       string
+		collection []int
+		subset     []int
+		expected   bool
 	}{
-		{name: "some elements present", subset: []int{0, 2}, expected: false},
-		{name: "one element present", subset: []int{0, 6}, expected: false},
-		{name: "no elements present", subset: []int{-1, 6}, expected: true},
-		{name: "empty subset", subset: []int{}, expected: true},
+		{name: "some elements present", collection: collection, subset: []int{0, 2}, expected: false},
+		{name: "one element present", collection: collection, subset: []int{0, 6}, expected: false},
+		{name: "single element present", collection: collection, subset: []int{3}, expected: false},
+		{name: "single element absent", collection: collection, subset: []int{6}, expected: true},
+		{name: "no elements present", collection: collection, subset: []int{-1, 6}, expected: true},
+		{name: "empty subset", collection: collection, subset: []int{}, expected: true},
+		{name: "nil subset", collection: collection, subset: nil, expected: true},
+		{name: "empty collection", collection: []int{}, subset: []int{0, 1}, expected: true},
+		{name: "nil collection", collection: nil, subset: []int{0, 1}, expected: true},
 	}
 
 	for _, tt := range tests {
 		tt := tt
+		is.LessOrEqual(len(tt.subset), someSmallSubset, "sanity check: subset must not exceed someSmallSubset")
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			is := assert.New(t)
-			is.Equal(tt.expected, None([]int{0, 1, 2, 3, 4, 5}, tt.subset))
+			is.Equal(tt.expected, None(tt.collection, tt.subset))
 		})
 	}
+
+	t.Run("named slice type", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.False(None(myInts{1, 2, 3}, myInts{2}))
+		is.True(None(myInts{1, 2, 3}, myInts{4, 5}))
+	})
+
+	t.Run("NaN never matches", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.True(None([]float64{nan, 1}, []float64{nan}))
+		is.True(None([]float64{nan, 1}, []float64{nan, 2}))
+	})
+
+	t.Run("negative and positive zero match", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.False(None([]float64{0}, []float64{negZero}))
+		is.False(None([]float64{0, 1}, []float64{2, negZero}))
+	})
+}
+
+// TestNone_large exercises the map-based path (all subsets here exceed
+// someSmallSubset). See TestNone_small for the linear-scan path.
+func TestNone_large(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+
+	collection := []int{0, 1, 2, 3, 4, 5}
+	nan := math.NaN()
+
+	tests := []struct {
+		name       string
+		collection []int
+		subset     []int
+		expected   bool
+	}{
+		{name: "large subset matches", collection: collection, subset: []int{10, 11, 12, 13, 5}, expected: false},
+		{name: "large subset no match", collection: collection, subset: []int{10, 11, 12, 13, 14}, expected: true},
+		{name: "empty collection", collection: []int{}, subset: []int{10, 11, 12, 13, 14}, expected: true},
+		{name: "nil collection", collection: nil, subset: []int{10, 11, 12, 13, 14}, expected: true},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		is.Greater(len(tt.subset), someSmallSubset, "sanity check: subset must exceed someSmallSubset")
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			is := assert.New(t)
+			is.Equal(tt.expected, None(tt.collection, tt.subset))
+		})
+	}
+
+	t.Run("NaN never matches", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.True(None([]float64{nan, 1}, []float64{nan, 2, 3, 4, 5}))
+	})
+
+	t.Run("negative and positive zero match", func(t *testing.T) {
+		t.Parallel()
+		is := assert.New(t)
+		is.False(None([]float64{0}, []float64{1, 2, 3, 4, math.Copysign(0, -1)}))
+	})
 }
 
 func TestNoneBy(t *testing.T) {
