@@ -1,5 +1,7 @@
 package lo
 
+import "unsafe"
+
 // Contains returns true if an element is present in a collection.
 // Play: https://go.dev/play/p/W1EvyqY6t9j
 func Contains[T comparable](collection []T, element T) bool {
@@ -80,9 +82,7 @@ func EveryBy[T any](collection []T, predicate func(item T) bool) bool {
 	return true
 }
 
-// someSmallSubset is the max subset size for which scanning subset directly
-// (Contains-style) beats building a hash-set: for a handful of subset items,
-// the map setup and per-element hashing cost more than a few linear == checks.
+// someSmallSubset limits the number of direct comparisons per collection item.
 const someSmallSubset = 4
 
 // Some returns true if at least 1 element of a subset is contained in a collection.
@@ -93,13 +93,15 @@ func Some[T comparable](collection, subset []T) bool {
 		return false
 	}
 
-	if len(subset) <= someSmallSubset {
+	// Scan only keys that fit in one machine word. Comparing larger values
+	// or strings with long common prefixes repeatedly can cost more than hashing.
+	if len(subset) <= someSmallSubset && unsafe.Sizeof(subset[0]) <= unsafe.Sizeof(uintptr(0)) {
 		return someSmall(collection, subset)
 	}
 	return someLarge(collection, subset)
 }
 
-// someLarge builds a hash-set of subset, best when subset is large.
+// someLarge builds a hash-set for larger subsets or keys.
 func someLarge[T comparable](collection, subset []T) bool {
 	seen := Keyify(subset)
 	for i := range collection {

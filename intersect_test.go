@@ -259,6 +259,20 @@ func TestSome_large(t *testing.T) {
 	})
 }
 
+func TestSome_largeKeys(t *testing.T) {
+	t.Parallel()
+
+	type key [128]uint64
+	collection := []key{{127: 1}, {127: 2}}
+	subset := []key{{127: 3}, {127: 4}, {127: 5}, {127: 6}}
+	assert.False(t, Some(collection, subset))
+	assert.True(t, None(collection, subset))
+
+	subset[3] = collection[1]
+	assert.True(t, Some(collection, subset))
+	assert.False(t, None(collection, subset))
+}
+
 func TestSomeBy(t *testing.T) {
 	t.Parallel()
 
