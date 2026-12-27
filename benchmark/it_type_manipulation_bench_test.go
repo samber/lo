@@ -14,7 +14,7 @@ func BenchmarkItToSeqPtr(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.ToSeqPtr(ints) { //nolint:revive
+				for range it.ToSeqPtr(ints) {
 				}
 			}
 		})
@@ -26,7 +26,7 @@ func BenchmarkItFromSeqPtr(b *testing.B) {
 		ptrs := genIntPtrSeq(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FromSeqPtr(ptrs) { //nolint:revive
+				for range it.FromSeqPtr(ptrs) {
 				}
 			}
 		})
@@ -38,7 +38,7 @@ func BenchmarkItToAnySeq(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.ToAnySeq(ints) { //nolint:revive
+				for range it.ToAnySeq(ints) {
 				}
 			}
 		})

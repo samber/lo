@@ -68,7 +68,7 @@ func BenchmarkItRange(b *testing.B) {
 	for _, n := range itLengths {
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Range(n) { //nolint:revive
+				for range it.Range(n) {
 				}
 			}
 		})
