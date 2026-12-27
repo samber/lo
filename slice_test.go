@@ -2274,6 +2274,14 @@ func TestAssociate(t *testing.T) {
 			in:   []*foo{{baz: "apple", bar: 1}, {baz: "apple", bar: 2}},
 			want: map[string]int{"apple": 2},
 		},
+		{
+			in:   nil,
+			want: map[string]int{},
+		},
+		{
+			in:   []*foo{},
+			want: map[string]int{},
+		},
 	}
 	for i, tc := range testCases {
 		tc := tc
@@ -2305,6 +2313,14 @@ func TestAssociateI(t *testing.T) {
 		{
 			in:   []string{"two", "one", "zero"},
 			want: map[int]string{0: "zero", 1: "one"},
+		},
+		{
+			in:   nil,
+			want: map[int]string{},
+		},
+		{
+			in:   []string{},
+			want: map[int]string{},
 		},
 	}
 	for i, tc := range testCases {
@@ -2342,6 +2358,14 @@ func TestSliceToMap(t *testing.T) {
 			in:   []*foo{{baz: "apple", bar: 1}, {baz: "apple", bar: 2}},
 			want: map[string]int{"apple": 2},
 		},
+		{
+			in:   nil,
+			want: map[string]int{},
+		},
+		{
+			in:   []*foo{},
+			want: map[string]int{},
+		},
 	}
 	for i, tc := range testCases {
 		tc := tc
@@ -2373,6 +2397,14 @@ func TestSliceToMapI(t *testing.T) {
 		{
 			in:   []string{"two", "one", "zero"},
 			want: map[int]string{0: "zero", 1: "one"},
+		},
+		{
+			in:   nil,
+			want: map[int]string{},
+		},
+		{
+			in:   []string{},
+			want: map[int]string{},
 		},
 	}
 	for i, tc := range testCases {
