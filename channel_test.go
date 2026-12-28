@@ -195,6 +195,43 @@ func TestDispatchingStrategyLeast(t *testing.T) {
 	is.Zero(DispatchingStrategyLeast(42, 0, rochildren))
 }
 
+func TestDispatchingStrategyLeastSkipsFullChannels(t *testing.T) {
+	t.Parallel()
+	testWithTimeout(t, 100*time.Millisecond)
+	is := assert.New(t)
+
+	// Channels with different capacities: the shortest channels are full,
+	// so the only channel with room must be selected even though it holds
+	// more messages than the full ones.
+	fullSmall := make(chan int, 1)
+	fullSmall <- 0
+	fullMedium := make(chan int, 2)
+	fullMedium <- 0
+	fullMedium <- 0
+	roomy := make(chan int, 10)
+	roomy <- 0
+	roomy <- 0
+	roomy <- 0
+
+	channels := make([]<-chan int, 0, 4)
+	channels = append(channels, fullSmall, fullMedium, roomy)
+	is.Equal(2, DispatchingStrategyLeast(42, 0, channels))
+
+	// Among channels with room, the emptiest one still wins.
+	emptier := make(chan int, 10)
+	emptier <- 0
+	channels = append(channels, emptier)
+	is.Equal(3, DispatchingStrategyLeast(42, 0, channels))
+
+	// When every channel is full, the emptiest channel is returned as a
+	// fallback, matching the previous behavior.
+	is.Zero(DispatchingStrategyLeast(42, 0, channels[:2]))
+
+	// Unbuffered channels are never considered full.
+	unbuffered := make(chan int)
+	is.Equal(1, DispatchingStrategyLeast(42, 0, []<-chan int{fullSmall, unbuffered}))
+}
+
 func TestDispatchingStrategyMost(t *testing.T) {
 	t.Parallel()
 	testWithTimeout(t, 100*time.Millisecond)
