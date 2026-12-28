@@ -136,9 +136,14 @@ func DispatchingStrategyFirst[T any](msg T, index uint64, channels []<-chan T) i
 }
 
 // DispatchingStrategyLeast distributes messages in the emptiest channel.
+// Full channels are skipped while another channel still has room, even when
+// a full channel holds fewer messages because of its smaller capacity.
 // Play: https://go.dev/play/p/ypy0jrRcEe7
 func DispatchingStrategyLeast[T any](msg T, index uint64, channels []<-chan T) int {
 	_, i := MinIndexBy(channels, func(a, b <-chan T) bool {
+		if channelIsNotFull(a) != channelIsNotFull(b) {
+			return channelIsNotFull(a)
+		}
 		return len(a) < len(b)
 	})
 
