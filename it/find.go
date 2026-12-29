@@ -504,18 +504,22 @@ func SampleBy[T any](collection iter.Seq[T], randomIntGenerator func(int) int) T
 }
 
 // Samples returns N random unique items from collection.
-// Will iterate through the entire sequence and allocate a slice large enough to hold all elements.
-// Long input sequences can cause excessive memory usage.
+// For count <= 0, it returns an empty sequence without reading collection.
+// Otherwise, it collects the entire sequence in memory before sampling.
 // Play: https://go.dev/play/p/GUTFx9LQ8pP
 func Samples[T any, I ~func(func(T) bool)](collection I, count int) I {
 	return SamplesBy(collection, count, xrand.IntN)
 }
 
 // SamplesBy returns N random unique items from collection, using randomIntGenerator as the random index generator.
-// Will iterate through the entire sequence and allocate a slice large enough to hold all elements.
-// Long input sequences can cause excessive memory usage.
+// For count <= 0, it returns an empty sequence without reading collection.
+// Otherwise, it collects the entire sequence in memory before sampling.
 // Play: https://go.dev/play/p/fX2FEtixrVG
 func SamplesBy[T any, I ~func(func(T) bool)](collection I, count int, randomIntGenerator func(int) int) I {
+	if count <= 0 {
+		return I(Empty[T]())
+	}
+
 	slice := slices.Collect(iter.Seq[T](collection))
 	seq := lo.SamplesBy(slice, count, randomIntGenerator)
 	return I(slices.Values(seq))
