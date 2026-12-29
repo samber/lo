@@ -13,11 +13,8 @@ func Map[T, R any](collection []T, transform func(item T, index int) R) []R {
 
 	for i, item := range collection {
 		go func(_item T, _i int) {
-			res := transform(_item, _i)
-
-			result[_i] = res
-
-			wg.Done()
+			defer wg.Done()
+			result[_i] = transform(_item, _i)
 		}(item, i)
 	}
 
@@ -35,8 +32,8 @@ func ForEach[T any](collection []T, callback func(item T, index int)) {
 
 	for i, item := range collection {
 		go func(_item T, _i int) {
+			defer wg.Done()
 			callback(_item, _i)
-			wg.Done()
 		}(item, i)
 	}
 
@@ -55,11 +52,8 @@ func Times[T any](count int, iteratee func(index int) T) []T {
 
 	for i := 0; i < count; i++ {
 		go func(_i int) {
-			item := iteratee(_i)
-
-			result[_i] = item
-
-			wg.Done()
+			defer wg.Done()
+			result[_i] = iteratee(_i)
 		}(i)
 	}
 
