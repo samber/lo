@@ -1185,6 +1185,21 @@ func TestSamples(t *testing.T) {
 	})
 }
 
+func TestSamplesBy_nonPositiveCount(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+
+	ch := make(chan int, 2)
+	ch <- 1
+	ch <- 2
+	close(ch)
+	input := ChannelToSeq(ch)
+
+	is.Empty(slices.Collect(Samples(input, 0)))
+	is.Empty(slices.Collect(SamplesBy(input, -1, nil)))
+	is.Equal([]int{1, 2}, slices.Collect(input))
+}
+
 func TestSamplesBy(t *testing.T) {
 	t.Parallel()
 

@@ -19,8 +19,8 @@ position: 610
 
 Returns N random unique items from collection.
 
-Will iterate through the entire sequence and allocate a slice large enough to hold all elements.
-Long input sequences can cause excessive memory usage.
+For `count <= 0`, returns an empty sequence without reading the input.
+Otherwise, collects the entire sequence in memory before sampling.
 
 Examples:
 
