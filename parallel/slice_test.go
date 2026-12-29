@@ -1,13 +1,48 @@
 package parallel
 
 import (
+	"runtime"
 	"sort"
 	"strconv"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 )
+
+func TestParallelWorkerExit(t *testing.T) {
+	t.Parallel()
+
+	work := func(i int) int {
+		if i == 0 {
+			runtime.Goexit()
+		}
+		return i
+	}
+	for name, run := range map[string]func() []int{
+		"Map": func() []int {
+			return Map([]int{0, 1}, func(v, _ int) int { return work(v) })
+		},
+		"ForEach": func() []int {
+			out := make([]int, 2)
+			ForEach([]int{0, 1}, func(v, i int) { out[i] = work(v) })
+			return out
+		},
+		"Times": func() []int { return Times(2, work) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			done := make(chan []int, 1)
+			go func() { done <- run() }()
+			select {
+			case got := <-done:
+				assert.Equal(t, []int{0, 1}, got)
+			case <-time.After(time.Second):
+				t.Fatal("still waiting after a worker called runtime.Goexit")
+			}
+		})
+	}
+}
 
 func TestMap(t *testing.T) {
 	t.Parallel()
