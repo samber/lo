@@ -429,6 +429,35 @@ func TestAttemptWhileWithDelay(t *testing.T) { //nolint:paralleltest
 	}
 }
 
+func TestDebounceSupersededTimer(t *testing.T) {
+	t.Parallel()
+
+	calls := 0
+	d := &debounce{
+		mu:        new(sync.Mutex),
+		after:     time.Hour,
+		callbacks: []func(){func() { calls++ }},
+	}
+	t.Cleanup(d.cancel)
+
+	d.reset()
+	first := d.generation
+	d.reset()
+	second := d.generation
+	// Model the old callback acquiring the lock after the reset.
+	d.fire(first)
+	assert.Zero(t, calls)
+	d.timer.Stop()
+	d.fire(second)
+	assert.Equal(t, 1, calls)
+
+	d.reset()
+	third := d.generation
+	d.cancel()
+	d.fire(third)
+	assert.Equal(t, 1, calls)
+}
+
 func TestDebounce(t *testing.T) { //nolint:paralleltest
 	// t.Parallel()
 
