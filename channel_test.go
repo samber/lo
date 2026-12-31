@@ -458,3 +458,13 @@ func TestFanOut(t *testing.T) { //nolint:paralleltest
 		is.Zero(msg)
 	}
 }
+
+func TestDispatchingStrategyWeightedRandomInvalidWeights(t *testing.T) {
+	is := assert.New(t)
+	is.Panics(func() {
+		DispatchingStrategyWeightedRandom[int]([]int{})
+	})
+	is.Panics(func() {
+		DispatchingStrategyWeightedRandom[int]([]int{0, -1})
+	})
+}

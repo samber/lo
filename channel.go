@@ -108,6 +108,10 @@ func DispatchingStrategyWeightedRandom[T any](weights []int) DispatchingStrategy
 		}
 	}
 
+	if len(seq) == 0 {
+		panic("lo.DispatchingStrategyWeightedRandom: weights must contain at least one positive value")
+	}
+
 	return func(msg T, index uint64, channels []<-chan T) int {
 		for {
 			i := seq[xrand.IntN(len(seq))]
