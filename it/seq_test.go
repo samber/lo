@@ -2314,6 +2314,26 @@ func TestCutSuffix(t *testing.T) {
 	}
 }
 
+func TestCutSuffix_emptySuffix(t *testing.T) {
+	t.Parallel()
+	is := assert.New(t)
+	reads := 0
+	collection := iter.Seq[int](func(yield func(int) bool) {
+		for item := range values(1, 2, 3) {
+			reads++
+			if !yield(item) {
+				return
+			}
+		}
+	})
+
+	actual, found := CutSuffix(collection, nil)
+	is.True(found)
+	is.Zero(reads)
+	is.Equal([]int{1}, slices.Collect(Take(actual, 1)))
+	is.Equal(1, reads)
+}
+
 func TestTrim(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
