@@ -13,24 +13,16 @@ import (
 // Range creates a sequence of numbers (positive and/or negative) with given length.
 // Play: https://go.dev/play/p/79QUZBa8Ukn
 func Range(elementNum int) iter.Seq[int] {
-	step := lo.Ternary(elementNum < 0, -1, 1)
-	length := elementNum * step
-	return func(yield func(int) bool) {
-		for i, j := 0, 0; i < length; i, j = i+1, j+step {
-			if !yield(j) {
-				return
-			}
-		}
-	}
+	return RangeFrom(0, elementNum)
 }
 
 // RangeFrom creates a sequence of numbers from start with specified length.
 // Play: https://go.dev/play/p/WHP_NI5scj9
 func RangeFrom[T constraints.Integer | constraints.Float](start T, elementNum int) iter.Seq[T] {
 	step := lo.Ternary(elementNum < 0, -1, 1)
-	length := elementNum * step
 	return func(yield func(T) bool) {
-		for i, j := 0, start; i < length; i, j = i+1, j+T(step) {
+		// Count toward zero so a negative length never needs to be negated.
+		for remaining, j := elementNum, start; remaining != 0; remaining, j = remaining-step, j+T(step) {
 			if !yield(j) {
 				return
 			}

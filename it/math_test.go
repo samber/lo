@@ -3,6 +3,7 @@
 package it
 
 import (
+	"math"
 	"slices"
 	"testing"
 
@@ -38,6 +39,13 @@ func TestRange(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRange_minInt(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, []int{0, -1, -2}, slices.Collect(Take(Range(math.MinInt), 3)))
+	assert.Equal(t, []int{5, 4, 3}, slices.Collect(Take(RangeFrom(5, math.MinInt), 3)))
 }
 
 func TestRangeFrom(t *testing.T) {
