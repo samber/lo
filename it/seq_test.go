@@ -898,6 +898,35 @@ func TestInterleave(t *testing.T) {
 	}
 }
 
+func TestInterleave_breakAfterExhaustion(t *testing.T) {
+	t.Parallel()
+
+	var pulled, got []int
+	stopped := 0
+	source := func(items ...int) iter.Seq[int] {
+		return func(yield func(int) bool) {
+			defer func() { stopped++ }()
+			for _, item := range items {
+				pulled = append(pulled, item)
+				if !yield(item) {
+					return
+				}
+			}
+		}
+	}
+
+	for v := range Interleave(source(), source(1, 4, 6), source(2), source(3, 5, 7)) {
+		got = append(got, v)
+		if v == 6 {
+			break
+		}
+	}
+
+	assert.Equal(t, []int{1, 2, 3, 4, 5, 6}, got)
+	assert.Equal(t, got, pulled)
+	assert.Equal(t, 4, stopped)
+}
+
 func TestShuffle(t *testing.T) {
 	t.Parallel()
 	t.Run("non-empty shuffle preserves elements", func(t *testing.T) {
