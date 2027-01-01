@@ -17,7 +17,7 @@ signatures:
   - "func Subset[T any, Slice ~[]T](collection Slice, offset int, length uint) Slice"
 ---
 
-Returns a copy of a slice from `offset` up to `length` elements. Like `slice[start:start+length]`, but does not panic on overflow.
+Returns a slice from `offset` up to `length` elements. Like `slice[start:start+length]`, but does not panic on overflow.
 
 ```go
 in := []int{0, 1, 2, 3, 4}
