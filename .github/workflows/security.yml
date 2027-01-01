@@ -86,7 +86,6 @@ jobs:
           output: "trivy-results.sarif"
           severity: "CRITICAL,HIGH,MEDIUM"
           ignore-unfixed: true
-          trivyignores: ".trivyignore"
           skip-dirs: "docs/"
 
       - name: Upload Trivy results to GitHub Security tab
@@ -116,7 +115,6 @@ jobs:
           format: "table"
           severity: "CRITICAL,HIGH,MEDIUM"
           ignore-unfixed: true
-          trivyignores: ".trivyignore"
           exit-code: "1"
           skip-dirs: "docs/"
 

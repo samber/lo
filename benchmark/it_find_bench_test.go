@@ -118,7 +118,7 @@ func BenchmarkItIntersect(b *testing.B) {
 		c := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Intersect(a, c) { //nolint:revive
+				for range it.Intersect(a, c) {
 				}
 			}
 		})
@@ -131,7 +131,7 @@ func BenchmarkItUnion(b *testing.B) {
 		c := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Union(a, c) { //nolint:revive
+				for range it.Union(a, c) {
 				}
 			}
 		})
@@ -143,7 +143,7 @@ func BenchmarkItWithout(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Without(ints, 1, 2, 3, 4, 5) { //nolint:revive
+				for range it.Without(ints, 1, 2, 3, 4, 5) {
 				}
 			}
 		})
@@ -155,7 +155,7 @@ func BenchmarkItWithoutNth(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.WithoutNth(ints, 0, n/2, n-1) { //nolint:revive
+				for range it.WithoutNth(ints, 0, n/2, n-1) {
 				}
 			}
 		})
@@ -233,7 +233,7 @@ func BenchmarkItFindUniques(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FindUniques(ints) { //nolint:revive
+				for range it.FindUniques(ints) {
 				}
 			}
 		})
@@ -245,7 +245,7 @@ func BenchmarkItFindDuplicates(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FindDuplicates(ints) { //nolint:revive
+				for range it.FindDuplicates(ints) {
 				}
 			}
 		})
@@ -345,7 +345,7 @@ func BenchmarkItSamples(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Samples(ints, 5) { //nolint:revive
+				for range it.Samples(ints, 5) {
 				}
 			}
 		})

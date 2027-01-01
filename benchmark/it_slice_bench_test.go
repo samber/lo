@@ -15,7 +15,7 @@ func BenchmarkItChunk(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Chunk(strs, 5) { //nolint:revive
+				for range it.Chunk(strs, 5) {
 				}
 			}
 		})
@@ -25,7 +25,7 @@ func BenchmarkItChunk(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Chunk(ints, 5) { //nolint:revive
+				for range it.Chunk(ints, 5) {
 				}
 			}
 		})
@@ -40,7 +40,7 @@ func BenchmarkItFlatten(b *testing.B) {
 		}
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Flatten(ints) { //nolint:revive
+				for range it.Flatten(ints) {
 				}
 			}
 		})
@@ -53,7 +53,7 @@ func BenchmarkItFlatten(b *testing.B) {
 		}
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Flatten(strs) { //nolint:revive
+				for range it.Flatten(strs) {
 				}
 			}
 		})
@@ -65,7 +65,7 @@ func BenchmarkItDrop(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Drop(strs, n/4) { //nolint:revive
+				for range it.Drop(strs, n/4) {
 				}
 			}
 		})
@@ -75,7 +75,7 @@ func BenchmarkItDrop(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Drop(ints, n/4) { //nolint:revive
+				for range it.Drop(ints, n/4) {
 				}
 			}
 		})
@@ -87,7 +87,7 @@ func BenchmarkItDropWhile(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.DropWhile(strs, func(v string) bool { return len(v) < 4 }) { //nolint:revive
+				for range it.DropWhile(strs, func(v string) bool { return len(v) < 4 }) {
 				}
 			}
 		})
@@ -97,7 +97,7 @@ func BenchmarkItDropWhile(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for i := range b.N {
-				for range it.DropWhile(ints, func(v int) bool { return i < 10_000 }) { //nolint:revive
+				for range it.DropWhile(ints, func(v int) bool { return i < 10_000 }) {
 				}
 			}
 		})
@@ -109,7 +109,7 @@ func BenchmarkItDropLastWhile(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.DropLastWhile(strs, func(v string) bool { return len(v) < 4 }) { //nolint:revive
+				for range it.DropLastWhile(strs, func(v string) bool { return len(v) < 4 }) {
 				}
 			}
 		})
@@ -119,7 +119,7 @@ func BenchmarkItDropLastWhile(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.DropLastWhile(ints, func(v int) bool { return v < 10_000 }) { //nolint:revive
+				for range it.DropLastWhile(ints, func(v int) bool { return v < 10_000 }) {
 				}
 			}
 		})
@@ -131,7 +131,7 @@ func BenchmarkItDropByIndex(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.DropByIndex(strs, n/4) { //nolint:revive
+				for range it.DropByIndex(strs, n/4) {
 				}
 			}
 		})
@@ -141,7 +141,7 @@ func BenchmarkItDropByIndex(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.DropByIndex(ints, n/4) { //nolint:revive
+				for range it.DropByIndex(ints, n/4) {
 				}
 			}
 		})
@@ -155,7 +155,7 @@ func BenchmarkItReplace(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Replace(strs, "321321", "123123", 10) { //nolint:revive
+				for range it.Replace(strs, "321321", "123123", 10) {
 				}
 			}
 		})
@@ -165,7 +165,7 @@ func BenchmarkItReplace(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Replace(ints, 321321, 123123, 10) { //nolint:revive
+				for range it.Replace(ints, 321321, 123123, 10) {
 				}
 			}
 		})
@@ -177,7 +177,7 @@ func BenchmarkItTrim(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Trim(strs, "123", "456") { //nolint:revive
+				for range it.Trim(strs, "123", "456") {
 				}
 			}
 		})
@@ -187,7 +187,7 @@ func BenchmarkItTrim(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Trim(ints, 123, 456) { //nolint:revive
+				for range it.Trim(ints, 123, 456) {
 				}
 			}
 		})
@@ -199,7 +199,7 @@ func BenchmarkItTrimSuffix(b *testing.B) {
 		strs := genStrings(n)
 		b.Run(fmt.Sprintf("strings_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.TrimSuffix(strs, []string{""}) { //nolint:revive
+				for range it.TrimSuffix(strs, []string{""}) {
 				}
 			}
 		})
@@ -209,7 +209,7 @@ func BenchmarkItTrimSuffix(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.TrimSuffix(ints, []int{0}) { //nolint:revive
+				for range it.TrimSuffix(ints, []int{0}) {
 				}
 			}
 		})
@@ -221,7 +221,7 @@ func BenchmarkItFilter(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Filter(ints, func(x int) bool { return x%2 == 0 }) { //nolint:revive
+				for range it.Filter(ints, func(x int) bool { return x%2 == 0 }) {
 				}
 			}
 		})
@@ -233,7 +233,7 @@ func BenchmarkItMap(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Map(ints, func(x int) int { return x * 2 }) { //nolint:revive
+				for range it.Map(ints, func(x int) int { return x * 2 }) {
 				}
 			}
 		})
@@ -245,7 +245,7 @@ func BenchmarkItUniqMap(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.UniqMap(ints, func(x int) int { return x % 50 }) { //nolint:revive
+				for range it.UniqMap(ints, func(x int) int { return x % 50 }) {
 				}
 			}
 		})
@@ -257,7 +257,7 @@ func BenchmarkItFilterMap(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FilterMap(ints, func(x int) (int, bool) { return x * 2, x%2 == 0 }) { //nolint:revive
+				for range it.FilterMap(ints, func(x int) (int, bool) { return x * 2, x%2 == 0 }) {
 				}
 			}
 		})
@@ -269,7 +269,7 @@ func BenchmarkItFlatMap(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.FlatMap(ints, func(x int) iter.Seq[int] { //nolint:revive
+				for range it.FlatMap(ints, func(x int) iter.Seq[int] {
 					return func(yield func(int) bool) {
 						yield(x)
 					}
@@ -317,7 +317,7 @@ func BenchmarkItTimes(b *testing.B) {
 	for _, n := range itLengths {
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Times(n, func(i int) int { return i * 2 }) { //nolint:revive
+				for range it.Times(n, func(i int) int { return i * 2 }) {
 				}
 			}
 		})
@@ -329,7 +329,7 @@ func BenchmarkItUniq(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Uniq(ints) { //nolint:revive
+				for range it.Uniq(ints) {
 				}
 			}
 		})
@@ -341,7 +341,7 @@ func BenchmarkItUniqBy(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.UniqBy(ints, func(x int) int { return x % 50 }) { //nolint:revive
+				for range it.UniqBy(ints, func(x int) int { return x % 50 }) {
 				}
 			}
 		})
@@ -376,7 +376,7 @@ func BenchmarkItConcat(b *testing.B) {
 		c := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Concat(a, c) { //nolint:revive
+				for range it.Concat(a, c) {
 				}
 			}
 		})
@@ -389,7 +389,7 @@ func BenchmarkItInterleave(b *testing.B) {
 		c := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Interleave(a, c) { //nolint:revive
+				for range it.Interleave(a, c) {
 				}
 			}
 		})
@@ -401,7 +401,7 @@ func BenchmarkItShuffle(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Shuffle(ints) { //nolint:revive
+				for range it.Shuffle(ints) {
 				}
 			}
 		})
@@ -413,7 +413,7 @@ func BenchmarkItReverse(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Reverse(ints) { //nolint:revive
+				for range it.Reverse(ints) {
 				}
 			}
 		})
@@ -424,7 +424,7 @@ func BenchmarkItRepeatBy(b *testing.B) {
 	for _, n := range itLengths {
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.RepeatBy(n, func(i int) int { return i * 2 }) { //nolint:revive
+				for range it.RepeatBy(n, func(i int) int { return i * 2 }) {
 				}
 			}
 		})
@@ -458,7 +458,7 @@ func BenchmarkItTake(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Take(ints, n/2) { //nolint:revive
+				for range it.Take(ints, n/2) {
 				}
 			}
 		})
@@ -470,7 +470,7 @@ func BenchmarkItTakeWhile(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.TakeWhile(ints, func(x int) bool { return x < 90_000 }) { //nolint:revive
+				for range it.TakeWhile(ints, func(x int) bool { return x < 90_000 }) {
 				}
 			}
 		})
@@ -482,7 +482,7 @@ func BenchmarkItTakeFilter(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.TakeFilter(ints, 5, func(x int) bool { return x%2 == 0 }) { //nolint:revive
+				for range it.TakeFilter(ints, 5, func(x int) bool { return x%2 == 0 }) {
 				}
 			}
 		})
@@ -494,7 +494,7 @@ func BenchmarkItReject(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Reject(ints, func(x int) bool { return x%2 == 0 }) { //nolint:revive
+				for range it.Reject(ints, func(x int) bool { return x%2 == 0 }) {
 				}
 			}
 		})
@@ -506,7 +506,7 @@ func BenchmarkItRejectMap(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.RejectMap(ints, func(x int) (int, bool) { return x * 2, x%2 == 0 }) { //nolint:revive
+				for range it.RejectMap(ints, func(x int) (int, bool) { return x * 2, x%2 == 0 }) {
 				}
 			}
 		})
@@ -562,7 +562,7 @@ func BenchmarkItSubset(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Subset(ints, n/4, n/2) { //nolint:revive
+				for range it.Subset(ints, n/4, n/2) {
 				}
 			}
 		})
@@ -574,7 +574,7 @@ func BenchmarkItSlice(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Slice(ints, n/4, n*3/4) { //nolint:revive
+				for range it.Slice(ints, n/4, n*3/4) {
 				}
 			}
 		})
@@ -586,7 +586,7 @@ func BenchmarkItReplaceAll(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.ReplaceAll(ints, 42, 99) { //nolint:revive
+				for range it.ReplaceAll(ints, 42, 99) {
 				}
 			}
 		})
@@ -598,7 +598,7 @@ func BenchmarkItCompact(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Compact(ints) { //nolint:revive
+				for range it.Compact(ints) {
 				}
 			}
 		})
@@ -621,7 +621,7 @@ func BenchmarkItSplice(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Splice(ints, n/2, 1, 2, 3) { //nolint:revive
+				for range it.Splice(ints, n/2, 1, 2, 3) {
 				}
 			}
 		})
@@ -634,7 +634,7 @@ func BenchmarkItCutPrefix(b *testing.B) {
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
 				after, _ := it.CutPrefix(ints, []int{-1, -2})
-				for range after { //nolint:revive
+				for range after {
 				}
 			}
 		})
@@ -646,7 +646,7 @@ func BenchmarkItBuffer(b *testing.B) {
 		ints := genInts(n)
 		b.Run(fmt.Sprintf("ints_%d", n), func(b *testing.B) {
 			for range b.N {
-				for range it.Buffer(ints, 5) { //nolint:revive
+				for range it.Buffer(ints, 5) {
 				}
 			}
 		})
