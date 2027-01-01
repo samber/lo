@@ -48,6 +48,12 @@ var MustChecker = func(err any, messageArgs ...any) {
 		}
 
 	case error:
+		// A nil value of a concrete error type, such as a (*MyError)(nil)
+		// returned by a function, is not an error.
+		if IsNil(e) {
+			return
+		}
+
 		message := messageFromMsgAndArgs(messageArgs...)
 		if message != "" {
 			panic(message + ": " + e.Error())

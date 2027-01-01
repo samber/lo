@@ -94,6 +94,27 @@ func TestMust(t *testing.T) { //nolint:paralleltest
 			Must0("error")
 		})
 	})
+
+	t.Run("nil value of a concrete error type", func(t *testing.T) { //nolint:paralleltest
+		// t.Parallel()
+		is := assert.New(t)
+
+		cb := func() (string, *internalError) {
+			return "foo", nil
+		}
+		is.NotPanics(func() {
+			is.Equal("foo", Must(cb()))
+		})
+		is.NotPanics(func() {
+			Must0((*internalError)(nil))
+		})
+		is.NotPanics(func() {
+			Must0(joinErrors(nil))
+		})
+		is.PanicsWithValue("internal error", func() {
+			Must("", &internalError{})
+		})
+	})
 }
 
 func TestMustX(t *testing.T) { //nolint:paralleltest
