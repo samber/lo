@@ -128,7 +128,7 @@ Supported helpers for slices:
 - [DropRight](#dropright)
 - [DropWhile](#dropwhile)
 - [DropRightWhile](#droprightwhile)
-- [DropByIndex](#DropByIndex)
+- [DropByIndex](#dropbyindex)
 - [Reject](#reject)
 - [RejectMap](#rejectmap)
 - [FilterReject](#filterreject)
@@ -144,15 +144,15 @@ Supported helpers for slices:
 - [Compact](#compact)
 - [IsSorted](#issorted)
 - [IsSortedBy](#issortedby)
-- [Splice](#Splice)
-- [Cut](#Cut)
-- [CutPrefix](#CutPrefix)
-- [CutSuffix](#CutSuffix)
-- [Trim](#Trim)
-- [TrimLeft](#TrimLeft)
-- [TrimPrefix](#TrimPrefix)
-- [TrimRight](#TrimRight)
-- [TrimSuffix](#TrimSuffix)
+- [Splice](#splice)
+- [Cut](#cut)
+- [CutPrefix](#cutprefix)
+- [CutSuffix](#cutsuffix)
+- [Trim](#trim)
+- [TrimLeft](#trimleft)
+- [TrimPrefix](#trimprefix)
+- [TrimRight](#trimright)
+- [TrimSuffix](#trimsuffix)
 
 Supported helpers for maps:
 
@@ -177,9 +177,9 @@ Supported helpers for maps:
 - [MapValues](#mapvalues)
 - [MapEntries](#mapentries)
 - [MapToSlice](#maptoslice)
-- [FilterMapToSlice](#FilterMapToSlice)
-- [FilterKeys](#FilterKeys)
-- [FilterValues](#FilterValues)
+- [FilterMapToSlice](#filtermaptoslice)
+- [FilterKeys](#filterkeys)
+- [FilterValues](#filtervalues)
 
 Supported math helpers:
 
@@ -255,8 +255,8 @@ Supported intersection helpers:
 - [WithoutBy](#withoutby)
 - [WithoutEmpty](#withoutempty)
 - [WithoutNth](#withoutnth)
-- [ElementsMatch](#ElementsMatch)
-- [ElementsMatchBy](#ElementsMatchBy)
+- [ElementsMatch](#elementsmatch)
+- [ElementsMatchBy](#elementsmatchby)
 
 Supported search helpers:
 
@@ -287,11 +287,11 @@ Supported search helpers:
 - [Latest](#latest)
 - [LatestBy](#latestby)
 - [First](#first)
-- [FirstOrEmpty](#FirstOrEmpty)
-- [FirstOr](#FirstOr)
+- [FirstOrEmpty](#firstorempty)
+- [FirstOr](#firstor)
 - [Last](#last)
-- [LastOrEmpty](#LastOrEmpty)
-- [LastOr](#LastOr)
+- [LastOrEmpty](#lastorempty)
+- [LastOr](#lastor)
 - [Nth](#nth)
 - [NthOr](#nthor)
 - [NthOrEmpty](#nthorempty)
