@@ -25,7 +25,7 @@ func Length[T any](collection iter.Seq[T]) int {
 
 // Drain consumes an entire sequence.
 func Drain[T any](collection iter.Seq[T]) {
-	for range collection { //nolint:revive
+	for range collection {
 	}
 }
 
@@ -892,17 +892,20 @@ func Slice[T any, I ~func(func(T) bool)](collection I, start, end int) I {
 	if start < 0 {
 		start = 0
 	}
-	if end < 0 {
-		end = 0
+	if start >= end {
+		return I(func(func(T) bool) {})
 	}
 
 	return func(yield func(T) bool) {
 		var i int
 		for item := range collection {
-			if i >= start && (i >= end || !yield(item)) {
+			if i >= start && !yield(item) {
 				return
 			}
 			i++
+			if i >= end {
+				return
+			}
 		}
 	}
 }
