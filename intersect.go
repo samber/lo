@@ -1,5 +1,7 @@
 package lo
 
+import "unsafe"
+
 // Contains returns true if an element is present in a collection.
 // Play: https://go.dev/play/p/W1EvyqY6t9j
 func Contains[T comparable](collection []T, element T) bool {
@@ -80,17 +82,48 @@ func EveryBy[T any](collection []T, predicate func(item T) bool) bool {
 	return true
 }
 
+// someSmallSubset limits the number of direct comparisons per collection item.
+const someSmallSubset = 4
+
 // Some returns true if at least 1 element of a subset is contained in a collection.
 // If the subset is empty Some returns false.
 // Play: https://go.dev/play/p/Lj4ceFkeT9V
 func Some[T comparable](collection, subset []T) bool {
-	if len(subset) == 0 {
+	if len(subset) == 0 || len(collection) == 0 {
 		return false
 	}
 
+	// Scan only keys that fit in one machine word. Comparing larger values
+	// or strings with long common prefixes repeatedly can cost more than hashing.
+	if len(subset) <= someSmallSubset && unsafe.Sizeof(subset[0]) <= unsafe.Sizeof(uintptr(0)) {
+		return someSmall(collection, subset)
+	}
+	return someLarge(collection, subset)
+}
+
+// someLarge builds a hash-set for larger subsets or keys.
+func someLarge[T comparable](collection, subset []T) bool {
 	seen := Keyify(subset)
 	for i := range collection {
 		if _, ok := seen[collection[i]]; ok {
+			return true
+		}
+	}
+
+	return false
+}
+
+// someSmall scans without building a hash-set for a small subset.
+// A single-element subset uses a direct Contains scan over collection;
+// multi-element subsets iterate collection on the outer loop so an early match
+// stops immediately instead of scanning all of collection per missing item.
+func someSmall[T comparable](collection, subset []T) bool {
+	if len(subset) == 1 {
+		return Contains(collection, subset[0])
+	}
+
+	for i := range collection {
+		if Contains(subset, collection[i]) {
 			return true
 		}
 	}
@@ -114,18 +147,7 @@ func SomeBy[T any](collection []T, predicate func(item T) bool) bool {
 // None returns true if no element of a subset is contained in a collection or if the subset is empty.
 // Play: https://go.dev/play/p/fye7JsmxzPV
 func None[T comparable](collection, subset []T) bool {
-	if len(subset) == 0 {
-		return true
-	}
-
-	seen := Keyify(subset)
-	for i := range collection {
-		if _, ok := seen[collection[i]]; ok {
-			return false
-		}
-	}
-
-	return true
+	return !Some(collection, subset)
 }
 
 // NoneBy returns true if the predicate returns true for none of the elements in the collection or if the collection is empty.

@@ -2,6 +2,7 @@ package benchmark
 
 import (
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -81,6 +82,29 @@ func BenchmarkSome(b *testing.B) {
 			}
 		})
 	}
+}
+
+func BenchmarkSomeLongPrefix(b *testing.B) {
+	// Four misses per item, with keys that differ only near the end.
+	const n = 1000
+	arrays := make([][128]uint64, n+4)
+	strs := make([]string, n+4)
+	prefix := strings.Repeat("a", 1020)
+	for i := range arrays {
+		arrays[i][127] = uint64(i)
+		strs[i] = prefix + strconv.Itoa(1000+i)
+	}
+
+	b.Run("array", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			_ = lo.Some(arrays[:n], arrays[n:])
+		}
+	})
+	b.Run("string", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			_ = lo.Some(strs[:n], strs[n:])
+		}
+	})
 }
 
 func BenchmarkSomeBy(b *testing.B) {
