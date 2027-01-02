@@ -2,6 +2,7 @@ package lo
 
 import (
 	"context"
+	"runtime"
 	"sync"
 	"testing"
 	"time"
@@ -54,6 +55,22 @@ func TestSynchronize(t *testing.T) { //nolint:paralleltest
 		Try0(func() {
 			mu.Unlock()
 		})
+	})
+
+	t.Run("locker is released on goexit", func(t *testing.T) { //nolint:paralleltest
+		is := assert.New(t)
+
+		mu := &sync.Mutex{}
+		s := Synchronize(mu)
+
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			s.Do(runtime.Goexit)
+		}()
+		<-done
+
+		is.True(mu.TryLock())
 	})
 
 	// check we don't accept multiple arguments

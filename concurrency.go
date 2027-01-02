@@ -12,8 +12,8 @@ type synchronize struct {
 
 func (s *synchronize) Do(callback func()) {
 	s.locker.Lock()
+	defer s.locker.Unlock()
 	Try0(callback)
-	s.locker.Unlock()
 }
 
 // Synchronize wraps the underlying callback in a mutex. It receives an optional mutex.
