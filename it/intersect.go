@@ -117,6 +117,7 @@ func NoneBy[T any](collection iter.Seq[T], predicate func(item T) bool) bool {
 }
 
 // Intersect returns the intersection between given collections.
+// Stops reading the first sequence once no further matches are possible.
 // Will allocate a map large enough to hold all distinct elements.
 // Long heterogeneous input sequences can cause excessive memory usage.
 // Play: https://go.dev/play/p/kz3cGhGZZWF
@@ -150,12 +151,19 @@ func Intersect[T comparable, I ~func(func(T) bool)](lists ...I) I {
 			}
 		}
 
+		if len(seen) == 0 {
+			return
+		}
+
 		for item := range lists[0] {
 			if _, ok := seen[item]; ok {
 				if !yield(item) {
 					return
 				}
 				delete(seen, item)
+				if len(seen) == 0 {
+					return
+				}
 			}
 		}
 	}
@@ -163,6 +171,7 @@ func Intersect[T comparable, I ~func(func(T) bool)](lists ...I) I {
 
 // IntersectBy returns the intersection between given collections using a
 // custom key selector function.
+// Stops reading the first sequence once no further matches are possible.
 // Will allocate a map large enough to hold all distinct elements.
 // Long heterogeneous input sequences can cause excessive memory usage.
 // Play: https://go.dev/play/p/X2nEvHC-lE2
@@ -198,6 +207,10 @@ func IntersectBy[T any, K comparable, I ~func(func(T) bool)](transform func(T) K
 			}
 		}
 
+		if len(seen) == 0 {
+			return
+		}
+
 		for item := range lists[0] {
 			k := transform(item)
 			if _, ok := seen[k]; ok {
@@ -205,6 +218,9 @@ func IntersectBy[T any, K comparable, I ~func(func(T) bool)](transform func(T) K
 					return
 				}
 				delete(seen, k)
+				if len(seen) == 0 {
+					return
+				}
 			}
 		}
 	}
