@@ -1091,6 +1091,7 @@ result, err := lo.KeyByErr([]string{"a", "aa", "aaa", ""}, func(str string) (int
 ### SliceToMap (alias: Associate)
 
 Returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
+A nil or empty slice yields an empty, non-nil map.
 If any of two pairs have the same key the last one gets added to the map.
 
 The order of keys in returned map is not specified and is not guaranteed to be the same from the original slice.

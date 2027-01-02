@@ -22,6 +22,7 @@ signatures:
 ---
 
 Alias of Associate: transforms a slice into a map using a key/value transform function.
+A nil or empty slice yields an empty, non-nil map.
 
 ```go
 type foo struct {

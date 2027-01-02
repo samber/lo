@@ -22,6 +22,7 @@ signatures:
 ---
 
 Builds a map from a slice using a transform function that yields key/value pairs for each item. Perfect for converting collections to lookup maps.
+A nil or empty slice yields an empty, non-nil map.
 
 ### Associate
 

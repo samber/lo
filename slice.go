@@ -756,8 +756,8 @@ func KeyByErr[K comparable, V any](collection []V, iteratee func(item V) (K, err
 }
 
 // Associate returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
-// If any of two pairs have the same key the last one gets added to the map.
-// The order of keys in returned map is not specified and is not guaranteed to be the same from the original slice.
+// A nil or empty slice yields an empty, non-nil map.
+// For duplicate keys, the last value wins. Map iteration order is unspecified.
 // Play: https://go.dev/play/p/WHa2CfMO3Lr
 func Associate[T any, K comparable, V any](collection []T, transform func(item T) (K, V)) map[K]V {
 	return AssociateI(collection, func(item T, _ int) (K, V) {
@@ -766,8 +766,8 @@ func Associate[T any, K comparable, V any](collection []T, transform func(item T
 }
 
 // AssociateI returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
-// If any of two pairs have the same key the last one gets added to the map.
-// The order of keys in returned map is not specified and is not guaranteed to be the same from the original slice.
+// A nil or empty slice yields an empty, non-nil map.
+// For duplicate keys, the last value wins. Map iteration order is unspecified.
 // Play: https://go.dev/play/p/Ugmz6S22rRO
 func AssociateI[T any, K comparable, V any](collection []T, transform func(item T, index int) (K, V)) map[K]V {
 	result := make(map[K]V, len(collection))
@@ -781,8 +781,8 @@ func AssociateI[T any, K comparable, V any](collection []T, transform func(item 
 }
 
 // SliceToMap returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
-// If any of two pairs have the same key the last one gets added to the map.
-// The order of keys in returned map is not specified and is not guaranteed to be the same from the original slice.
+// A nil or empty slice yields an empty, non-nil map.
+// For duplicate keys, the last value wins. Map iteration order is unspecified.
 // Alias of Associate().
 // Play: https://go.dev/play/p/WHa2CfMO3Lr
 func SliceToMap[T any, K comparable, V any](collection []T, transform func(item T) (K, V)) map[K]V {
@@ -790,8 +790,8 @@ func SliceToMap[T any, K comparable, V any](collection []T, transform func(item 
 }
 
 // SliceToMapI returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
-// If any of two pairs have the same key the last one gets added to the map.
-// The order of keys in returned map is not specified and is not guaranteed to be the same from the original slice.
+// A nil or empty slice yields an empty, non-nil map.
+// For duplicate keys, the last value wins. Map iteration order is unspecified.
 // Alias of AssociateI().
 // Play: https://go.dev/play/p/mMBm5GV3_eq
 func SliceToMapI[T any, K comparable, V any](collection []T, transform func(item T, index int) (K, V)) map[K]V {
