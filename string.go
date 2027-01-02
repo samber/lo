@@ -17,11 +17,11 @@ var (
 	//nolint:revive
 	LowerCaseLettersCharset = []rune("abcdefghijklmnopqrstuvwxyz")
 	UpperCaseLettersCharset = []rune("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-	LettersCharset          = append(LowerCaseLettersCharset, UpperCaseLettersCharset...)
+	LettersCharset          = Concat(LowerCaseLettersCharset, UpperCaseLettersCharset)
 	NumbersCharset          = []rune("0123456789")
-	AlphanumericCharset     = append(LettersCharset, NumbersCharset...)
+	AlphanumericCharset     = Concat(LettersCharset, NumbersCharset)
 	SpecialCharset          = []rune("!@#$%^&*()_+-=[]{}|;':\",./<>?")
-	AllCharset              = append(AlphanumericCharset, SpecialCharset...)
+	AllCharset              = Concat(AlphanumericCharset, SpecialCharset)
 
 	maximumCapacity = math.MaxInt>>1 + 1
 )
