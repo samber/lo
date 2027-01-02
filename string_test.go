@@ -11,6 +11,32 @@ import (
 	"golang.org/x/text/language"
 )
 
+func TestCharsets(t *testing.T) { //nolint:paralleltest
+	charsets := []struct {
+		name    string
+		charset []rune
+	}{
+		{name: "letters", charset: LettersCharset},
+		{name: "alphanumeric", charset: AlphanumericCharset},
+		{name: "all", charset: AllCharset},
+	}
+
+	for _, tt := range charsets { //nolint:paralleltest
+		tt := tt
+		t.Run("append to "+tt.name, func(t *testing.T) {
+			is := assert.New(t)
+
+			all := string(AllCharset)
+			first := append(tt.charset, '-')  //nolint:gocritic
+			second := append(tt.charset, '_') //nolint:gocritic
+
+			is.Equal(string(tt.charset)+"-", string(first))
+			is.Equal(string(tt.charset)+"_", string(second))
+			is.Equal(all, string(AllCharset))
+		})
+	}
+}
+
 func TestRandomString(t *testing.T) {
 	t.Parallel()
 
