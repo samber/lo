@@ -355,6 +355,15 @@ func TestPickByKeys(t *testing.T) {
 		is.Equal(map[string]int{"foo": 1, "baz": 3}, r1)
 	})
 
+	t.Run("more filters than entries", func(t *testing.T) {
+		t.Parallel()
+
+		in := map[int]int{1: 1, 2: 1, 3: 3}
+		filter := []int{1, 1, 4, 5}
+		assert.Equal(t, map[int]int{1: 1}, PickByKeys(in, filter))
+		assert.Equal(t, map[int]int{}, PickByKeys(map[int]int(nil), filter))
+	})
+
 	t.Run("type preserved", func(t *testing.T) {
 		t.Parallel()
 		is := assert.New(t)
@@ -376,6 +385,15 @@ func TestPickByValues(t *testing.T) {
 		r1 := PickByValues(map[string]int{"foo": 1, "bar": 2, "baz": 3}, []int{1, 3})
 
 		is.Equal(map[string]int{"foo": 1, "baz": 3}, r1)
+	})
+
+	t.Run("more filters than entries", func(t *testing.T) {
+		t.Parallel()
+
+		in := map[int]int{1: 1, 2: 1, 3: 3}
+		filter := []int{1, 1, 4, 5}
+		assert.Equal(t, map[int]int{1: 1, 2: 1}, PickByValues(in, filter))
+		assert.Equal(t, map[int]int{}, PickByValues(map[int]int(nil), filter))
 	})
 
 	t.Run("type preserved", func(t *testing.T) {
@@ -1775,6 +1793,31 @@ func BenchmarkAssign(b *testing.B) {
 						_ = result
 					}
 				})
+			}
+		})
+	}
+}
+
+func BenchmarkPickByFilterSize(b *testing.B) {
+	in := make(map[int]int, 32)
+	for i := 0; i < 32; i++ {
+		in[i] = i / 2
+	}
+	for _, size := range []int{8, 256, 4096} {
+		filter := make([]int, size)
+		for i := range filter {
+			filter[i] = i
+		}
+		b.Run(fmt.Sprintf("Keys/%d", size), func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				_ = PickByKeys(in, filter)
+			}
+		})
+		b.Run(fmt.Sprintf("Values/%d", size), func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				_ = PickByValues(in, filter)
 			}
 		})
 	}

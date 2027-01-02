@@ -141,7 +141,11 @@ func PickByErr[K comparable, V any, Map ~map[K]V](in Map, predicate func(key K, 
 // PickByKeys returns same map type filtered by given keys.
 // Play: https://go.dev/play/p/R1imbuci9qU
 func PickByKeys[K comparable, V any, Map ~map[K]V](in Map, keys []K) Map {
-	r := make(Map, len(keys))
+	size := len(keys)
+	if size > len(in) {
+		size = len(in)
+	}
+	r := make(Map, size)
 	for i := range keys {
 		if v, ok := in[keys[i]]; ok {
 			r[keys[i]] = v
@@ -153,7 +157,11 @@ func PickByKeys[K comparable, V any, Map ~map[K]V](in Map, keys []K) Map {
 // PickByValues returns same map type filtered by given values.
 // Play: https://go.dev/play/p/-_PPkSbO1Kc
 func PickByValues[K, V comparable, Map ~map[K]V](in Map, values []V) Map {
-	r := make(Map, len(values))
+	size := len(values)
+	if size > len(in) {
+		size = len(in)
+	}
+	r := make(Map, size)
 
 	seen := Keyify(values)
 	for k, v := range in {
