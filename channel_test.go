@@ -428,6 +428,38 @@ func TestFanIn(t *testing.T) { //nolint:paralleltest
 	is.Zero(msg0)
 }
 
+func TestFanInMutatingUpstreamsSlice(t *testing.T) {
+	t.Parallel()
+	testWithTimeout(t, 2*time.Second)
+	is := assert.New(t)
+
+	const numChannels = 32
+	replacement := make(chan int)
+	close(replacement)
+
+	expected := make([]int, numChannels)
+	upstreams := make([]<-chan int, numChannels)
+	for i := 0; i < numChannels; i++ {
+		ch := make(chan int, 1)
+		ch <- i
+		close(ch)
+		upstreams[i] = ch
+		expected[i] = i
+	}
+
+	out := FanIn(numChannels, upstreams...)
+
+	// Mutate the caller-owned slice immediately after FanIn returns.
+	// FanIn must capture each channel before starting its worker goroutine,
+	// so overwriting upstreams neither races nor drops messages.
+	for i := range upstreams {
+		upstreams[i] = replacement
+	}
+
+	got := ChannelToSlice(out)
+	is.ElementsMatch(expected, got)
+}
+
 func TestFanOut(t *testing.T) { //nolint:paralleltest
 	// t.Parallel()
 	testWithTimeout(t, 100*time.Millisecond)
