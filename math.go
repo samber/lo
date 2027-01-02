@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/samber/lo/internal/constraints"
+	"github.com/samber/lo/internal/xmath"
 )
 
 // Range creates a slice of numbers (positive and/or negative) with given length.
@@ -150,30 +151,30 @@ func ProductByErr[T any, R constraints.Float | constraints.Integer | constraints
 // Mean calculates the mean of a collection of numbers.
 // Play: https://go.dev/play/p/tPURSuteUsP
 func Mean[T constraints.Float | constraints.Integer](collection []T) T {
-	length := T(len(collection))
+	length := len(collection)
 	if length == 0 {
 		return 0
 	}
 	sum := Sum(collection)
-	return sum / length
+	return xmath.DivideByInt(sum, length)
 }
 
 // MeanBy calculates the mean of a collection of numbers using the given return value from the iteration function.
 // Play: https://go.dev/play/p/j7TsVwBOZ7P
 func MeanBy[T any, R constraints.Float | constraints.Integer](collection []T, iteratee func(item T) R) R {
-	length := R(len(collection))
+	length := len(collection)
 	if length == 0 {
 		return 0
 	}
 	sum := SumBy(collection, iteratee)
-	return sum / length
+	return xmath.DivideByInt(sum, length)
 }
 
 // MeanByErr calculates the mean of a collection of numbers using the given return value from the iteration function.
 // If the iteratee returns an error, iteration stops and the error is returned.
 // If collection is empty 0 and nil error are returned.
 func MeanByErr[T any, R constraints.Float | constraints.Integer](collection []T, iteratee func(item T) (R, error)) (R, error) {
-	length := R(len(collection))
+	length := len(collection)
 	if length == 0 {
 		return 0, nil
 	}
@@ -181,7 +182,7 @@ func MeanByErr[T any, R constraints.Float | constraints.Integer](collection []T,
 	if err != nil {
 		return 0, err
 	}
-	return sum / length, nil
+	return xmath.DivideByInt(sum, length), nil
 }
 
 // Mode returns the mode (most frequent value) of a collection.

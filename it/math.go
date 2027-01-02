@@ -8,6 +8,7 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/samber/lo/internal/constraints"
+	"github.com/samber/lo/internal/xmath"
 )
 
 // Range creates a sequence of numbers (positive and/or negative) with given length.
@@ -115,7 +116,7 @@ func Mean[T constraints.Float | constraints.Integer](collection iter.Seq[T]) T {
 // Play: https://go.dev/play/p/Ked4rpztH5Y
 func MeanBy[T any, R constraints.Float | constraints.Integer](collection iter.Seq[T], transform func(item T) R) R {
 	var sum R
-	var length R
+	var length int
 	for item := range collection {
 		sum += transform(item)
 		length++
@@ -123,7 +124,7 @@ func MeanBy[T any, R constraints.Float | constraints.Integer](collection iter.Se
 	if length == 0 {
 		return 0
 	}
-	return sum / length
+	return xmath.DivideByInt(sum, length)
 }
 
 // Mode returns the mode (most frequent value) of a collection.
