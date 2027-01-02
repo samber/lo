@@ -263,13 +263,13 @@ func FanIn[T any](channelBufferCap int, upstreams ...<-chan T) <-chan T {
 
 	// Start an output goroutine for each input channel in upstreams.
 	wg.Add(len(upstreams))
-	for i := range upstreams {
-		go func(index int) {
-			for n := range upstreams[index] {
+	for _, upstream := range upstreams {
+		go func(ch <-chan T) {
+			defer wg.Done()
+			for n := range ch {
 				out <- n
 			}
-			wg.Done()
-		}(i)
+		}(upstream)
 	}
 
 	// Start a goroutine to close out once all the output goroutines are done.
