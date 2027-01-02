@@ -8,11 +8,12 @@ import (
 )
 
 type debounce struct {
-	after     time.Duration
-	mu        *sync.Mutex
-	timer     *time.Timer
-	done      bool
-	callbacks []func()
+	generation uint64
+	after      time.Duration
+	mu         *sync.Mutex
+	timer      *time.Timer
+	done       bool
+	callbacks  []func()
 }
 
 func (d *debounce) reset() {
@@ -27,16 +28,25 @@ func (d *debounce) reset() {
 		d.timer.Stop()
 	}
 
-	d.timer = time.AfterFunc(d.after, func() {
-		// We need to lock the mutex here to avoid race conditions with 2 concurrent calls to reset()
-		d.mu.Lock()
-		callbacks := append([]func(){}, d.callbacks...)
-		d.mu.Unlock()
+	d.generation++
+	generation := d.generation
+	d.timer = time.AfterFunc(d.after, func() { d.fire(generation) })
+}
 
-		for i := range callbacks {
-			callbacks[i]()
-		}
-	})
+func (d *debounce) fire(generation uint64) {
+	d.mu.Lock()
+	// Stop cannot recall a callback already waiting for this lock.
+	if d.done || d.generation != generation {
+		d.mu.Unlock()
+		return
+	}
+	d.timer = nil
+	callbacks := append([]func(){}, d.callbacks...)
+	d.mu.Unlock()
+
+	for i := range callbacks {
+		callbacks[i]()
+	}
 }
 
 func (d *debounce) cancel() {
